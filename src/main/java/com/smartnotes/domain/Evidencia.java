@@ -1,73 +1,44 @@
 package com.smartnotes.domain;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.LocalDateTime;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "evidencia")
+@Getter
+@Setter
 public class Evidencia {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id_evidencia")
+    private Integer idEvidencia;
 
-    @Column(nullable = false)
-    private String nombre;
-
-    private String detalle;
-
-    private String url;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nota_id", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "id_nota", nullable = false)
     private NotaCorreccion nota;
 
-    public Evidencia() {
-    }
+    @Column(name = "nombre_archivo", nullable = false)
+    private String nombreArchivo;
 
-    public Evidencia(String nombre, String detalle, String url, NotaCorreccion nota) {
-        this.nombre = nombre;
-        this.detalle = detalle;
-        this.url = url;
-        this.nota = nota;
-    }
+    @Column(name = "ubicacion_archivo", nullable = false, length = 1024)
+    private String ubicacionArchivo;
 
-    public Long getId() {
-        return id;
-    }
+    @Column(name = "tipo_archivo")
+    private String tipoArchivo;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    @Column(name = "tamano_bytes")
+    private Long tamanoBytes;
 
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getDetalle() {
-        return detalle;
-    }
-
-    public void setDetalle(String detalle) {
-        this.detalle = detalle;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public NotaCorreccion getNota() {
-        return nota;
-    }
-
-    public void setNota(NotaCorreccion nota) {
-        this.nota = nota;
-    }
+    @Column(name = "fecha_carga", insertable = false, updatable = false)
+    private LocalDateTime fechaCarga;
 }

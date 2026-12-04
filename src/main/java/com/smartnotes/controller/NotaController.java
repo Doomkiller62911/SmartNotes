@@ -1,13 +1,18 @@
 package com.smartnotes.controller;
 
+import com.smartnotes.domain.Evidencia;
 import com.smartnotes.dto.NotaGeneradorForm;
+import com.smartnotes.service.EvidenciaService;
 import com.smartnotes.service.NotaCorreccionService;
 import com.smartnotes.service.PlantillaService;
 import com.smartnotes.service.TeamMemberService;
 import com.smartnotes.service.UsuarioService;
 import com.smartnotes.service.NotaHistorialService;
 import jakarta.validation.Valid;
+import java.io.IOException;
 import java.security.Principal;
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -19,7 +24,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/Generador_Notas")
@@ -30,19 +37,22 @@ public class NotaController {
     private final NotaCorreccionService notaCorreccionService;
     private final UsuarioService usuarioService;
     private final NotaHistorialService notaHistorialService;
+    private final EvidenciaService evidenciaService;
 
     public NotaController(
             PlantillaService plantillaService,
             TeamMemberService teamMemberService,
             NotaCorreccionService notaCorreccionService,
             UsuarioService usuarioService,
-            NotaHistorialService notaHistorialService) {
+            NotaHistorialService notaHistorialService,
+            EvidenciaService evidenciaService) {
 
         this.plantillaService = plantillaService;
         this.teamMemberService = teamMemberService;
         this.notaCorreccionService = notaCorreccionService;
         this.usuarioService = usuarioService;
         this.notaHistorialService = notaHistorialService;
+        this.evidenciaService = evidenciaService;
     }
 
     // Datos del usuario que aparecen en la cabecera.
@@ -229,10 +239,72 @@ public class NotaController {
             @PathVariable Integer id,
             Model model) {
 
-        model.addAttribute("nota", notaCorreccionService.findById(id));
+        var nota = notaCorreccionService.findById(id);
+        var evidencias = evidenciaService.getEvidencias(id);
+
+        Map<Integer, String> urlsEvidencia = new HashMap<>();
+        for (Evidencia evidencia : evidencias) {
+            urlsEvidencia.put(evidencia.getIdEvidencia(),
+                    evidenciaService.obtenerUrl(evidencia));
+        }
+
+        model.addAttribute("nota", nota);
         model.addAttribute("historial", notaHistorialService.listarPorNota(id));
+        model.addAttribute("evidencias", evidencias);
+        model.addAttribute("urlsEvidencia", urlsEvidencia);
+        model.addAttribute("editable", notaCorreccionService.esEditable(nota));
 
         return "Generador_Notas/detalle";
+    }
+
+    // Subir archivos de evidencia a una nota.
+    @PostMapping("/notas/{id}/evidencias")
+    public String subirEvidencias(
+            @PathVariable Integer id,
+            @RequestParam("archivos") MultipartFile[] archivos,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            var nota = notaCorreccionService.findById(id);
+
+            if (!notaCorreccionService.esEditable(nota)) {
+                throw new IllegalArgumentException(
+                        "Solo se pueden agregar evidencias a notas en borrador o rechazadas.");
+            }
+
+            evidenciaService.guardarArchivos(nota, archivos);
+            redirectAttributes.addFlashAttribute("todoOk", "Las evidencias se guardaron.");
+
+        } catch (IllegalArgumentException | IOException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/Generador_Notas/notas/" + id;
+    }
+
+    // Eliminar un archivo de evidencia de una nota.
+    @PostMapping("/notas/{id}/evidencias/{idEvidencia}/eliminar")
+    public String eliminarEvidencia(
+            @PathVariable Integer id,
+            @PathVariable Integer idEvidencia,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            var nota = notaCorreccionService.findById(id);
+
+            if (!notaCorreccionService.esEditable(nota)) {
+                throw new IllegalArgumentException(
+                        "Solo se pueden eliminar evidencias de notas en borrador o rechazadas.");
+            }
+
+            evidenciaService.eliminar(id, idEvidencia);
+            redirectAttributes.addFlashAttribute("todoOk", "La evidencia se eliminó.");
+
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/Generador_Notas/notas/" + id;
     }
 
     // Abrir una nota para editarla.
