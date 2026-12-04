@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Versión de plantilla | SmartNotes</title>
+
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+              th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+
+        <style>
+            body {
+                background: #f7f8fd;
+                color: #122438;
+            }
+
+            .panel {
+                background: white;
+                border: 1px solid #e6e9f0;
+                border-radius: 12px;
+                padding: 28px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <main class="container py-5">
+
+            <p class="fw-bold text-primary">
+                SmartNotes · Notas de Planta
+            </p>
+
+            <div class="d-flex flex-wrap justify-content-between
+                 align-items-center gap-3 mb-3">
+
+                <h1 class="fw-bold mb-0"
+                    th:text="'Versión ' + ${version.numeroVersion}">
+                    Versión 1
+                </h1>
+
+                <a th:href="@{/plantillas/{id}/versiones(id=${plantillaActual.idPlantilla})}"
+                   class="btn btn-outline-primary">
+                    Volver a las versiones
+                </a>
+            </div>
+
+            <p class="text-secondary mb-4">
+                Así estaba la plantilla
+                <strong th:text="${plantillaActual.nombre}">Plantilla</strong>
+                en esta versión. Las notas ya creadas no cambian.
+            </p>
+
+            <section class="panel mb-4">
+                <h2 class="h5 mb-4">Información de la versión</h2>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Fecha</div>
+                        <div th:text="${version.fechaVersion != null
+                             ? #temporals.format(version.fechaVersion, 'dd/MM/yyyy HH:mm')
+                             : ''}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Responsable</div>
+                        <div th:text="${version.usuario != null
+                             ? version.usuario.nombre + ' ' + version.usuario.apellidoPaterno
+                             : 'Sin registro'}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Nombre</div>
+                        <div th:text="${version.nombre}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Categoría</div>
+                        <div th:text="${version.categoria != null
+                             ? version.categoria
+                             : 'Sin categoría'}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Tipo asociado</div>
+                        <div th:text="${version.tipoAsociado != null and !version.tipoAsociado.isBlank()
+                             ? version.tipoAsociado
+                             : 'Sin tipo asociado'}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Perfiles autorizados</div>
+                        <div th:text="${version.roles != null and !version.roles.isBlank()
+                             ? version.roles
+                             : 'Sin perfiles asignados'}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Requiere evidencia</div>
+                        <div th:text="${version.requiereEvidencia ? 'Sí' : 'No'}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Estado</div>
+                        <div th:text="${version.activo ? 'Activa' : 'Inactiva'}"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="text-secondary small">Descripción</div>
+                        <div style="white-space: pre-wrap; overflow-wrap: anywhere;"
+                             th:text="${version.descripcion}">
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="panel mb-4">
+                <h2 class="h5 mb-3">Contenido</h2>
+
+                <div style="white-space: pre-wrap; overflow-wrap: anywhere;"
+                     th:text="${version.contenido}">
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="h5 mb-3">Variables</h2>
+
+                <div style="white-space: pre-wrap; overflow-wrap: anywhere;"
+                     th:text="${version.variables != null and !version.variables.isBlank()
+                     ? version.variables
+                     : 'Esta versión no tiene variables.'}">
+                </div>
+            </section>
+
+        </main>
+    </body>
+</html>

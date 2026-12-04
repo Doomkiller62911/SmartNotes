@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Versiones de plantilla | SmartNotes</title>
+
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+              th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+
+        <style>
+            body {
+                background: #f7f8fd;
+                color: #122438;
+            }
+
+            .panel {
+                background: white;
+                border: 1px solid #e6e9f0;
+                border-radius: 12px;
+                padding: 28px;
+            }
+
+            .table .btn {
+                white-space: nowrap;
+            }
+        </style>
+    </head>
+
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <main class="container py-5">
+
+            <p class="fw-bold text-primary">
+                SmartNotes · Notas de Planta
+            </p>
+
+            <div class="d-flex flex-wrap justify-content-between
+                 align-items-center gap-3 mb-3">
+
+                <h1 class="fw-bold mb-0">Versiones de la plantilla</h1>
+
+                <a th:href="@{/plantillas/administracion}"
+                   class="btn btn-outline-primary">
+                    Volver a la administración
+                </a>
+            </div>
+
+            <p class="text-secondary mb-4">
+                Historial de cambios de
+                <strong th:text="${plantillaActual.nombre}">Plantilla</strong>.
+            </p>
+
+            <section class="panel">
+
+                <div class="d-flex flex-wrap justify-content-between
+                     align-items-center gap-2 mb-4">
+
+                    <h2 class="h5 mb-0">Versiones guardadas</h2>
+
+                    <span class="badge text-bg-light"
+                          th:text="|${#lists.size(versiones)} versiones|">
+                        Cantidad
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Versión</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Responsable</th>
+                                <th scope="col">Nombre en esa versión</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="version, iter : ${versiones}">
+
+                                <td>
+                                    <span class="fw-semibold"
+                                          th:text="'Versión ' + ${version.numeroVersion}">
+                                        Versión 1
+                                    </span>
+
+                                    <span class="badge text-bg-primary ms-1"
+                                          th:if="${iter.first}">
+                                        Actual
+                                    </span>
+                                </td>
+
+                                <td th:text="${version.fechaVersion != null
+                                    ? #temporals.format(version.fechaVersion, 'dd/MM/yyyy HH:mm')
+                                    : ''}">
+                                    Fecha
+                                </td>
+
+                                <td th:text="${version.usuario != null
+                                    ? version.usuario.nombre + ' ' + version.usuario.apellidoPaterno
+                                    : 'Sin registro'}">
+                                    Responsable
+                                </td>
+
+                                <td th:text="${version.nombre}">
+                                    Nombre
+                                </td>
+
+                                <td>
+                                    <a class="btn btn-outline-primary btn-sm"
+                                       th:href="@{/plantillas/{id}/versiones/{numero}(
+                                       id=${plantillaActual.idPlantilla},
+                                       numero=${version.numeroVersion}
+                                       )}">
+                                        Ver
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(versiones)}">
+                                <td colspan="5"
+                                    class="text-center text-secondary py-4">
+                                    Esta plantilla todavía no tiene versiones guardadas.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section>
+        </main>
+    </body>
+</html>

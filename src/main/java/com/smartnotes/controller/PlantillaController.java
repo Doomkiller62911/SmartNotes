@@ -7,7 +7,10 @@ import com.smartnotes.dto.PlantillaFormulario;
 import com.smartnotes.repository.CategoriaRepository;
 import com.smartnotes.repository.RolRepository;
 import com.smartnotes.service.PlantillaService;
+import com.smartnotes.service.PlantillaVersionService;
+import com.smartnotes.service.UsuarioService;
 import jakarta.validation.Valid;
+import java.security.Principal;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -24,24 +27,25 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import com.smartnotes.service.UsuarioService;
-import java.security.Principal;
 
 @Controller
 public class PlantillaController {
 
     private final PlantillaService plantillaService;
+    private final PlantillaVersionService versionService;
     private final CategoriaRepository categoriaRepository;
     private final RolRepository rolRepository;
     private final UsuarioService usuarioService;
 
     public PlantillaController(
             PlantillaService plantillaService,
+            PlantillaVersionService versionService,
             CategoriaRepository categoriaRepository,
             RolRepository rolRepository,
             UsuarioService usuarioService) {
 
         this.plantillaService = plantillaService;
+        this.versionService = versionService;
         this.categoriaRepository = categoriaRepository;
         this.rolRepository = rolRepository;
         this.usuarioService = usuarioService;
@@ -199,6 +203,62 @@ public class PlantillaController {
         );
 
         return "formularioplantilla";
+    }
+
+    // Lista de versiones de una plantilla.
+    @GetMapping("/plantillas/{id}/versiones")
+    public String mostrarVersiones(
+            @PathVariable Integer id,
+            Authentication autenticacion,
+            Model model) {
+
+        exigirAdministrador(autenticacion);
+
+        try {
+            model.addAttribute(
+                    "plantillaActual",
+                    plantillaService.findById(id)
+            );
+        } catch (IllegalArgumentException excepcion) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    excepcion.getMessage()
+            );
+        }
+
+        model.addAttribute("versiones", versionService.listar(id));
+
+        return "versionesplantilla";
+    }
+
+    // Contenido de una versión anterior.
+    @GetMapping("/plantillas/{id}/versiones/{numero}")
+    public String mostrarVersion(
+            @PathVariable Integer id,
+            @PathVariable Integer numero,
+            Authentication autenticacion,
+            Model model) {
+
+        exigirAdministrador(autenticacion);
+
+        try {
+            model.addAttribute(
+                    "plantillaActual",
+                    plantillaService.findById(id)
+            );
+
+            model.addAttribute(
+                    "version",
+                    versionService.buscar(id, numero)
+            );
+        } catch (IllegalArgumentException excepcion) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    excepcion.getMessage()
+            );
+        }
+
+        return "versionplantilla";
     }
 
     @PostMapping("/plantillas/{id}/estado")

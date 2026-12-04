@@ -138,6 +138,13 @@
                                             Editar
                                         </a>
 
+                                        <a class="btn btn-outline-secondary btn-sm"
+                                           th:href="@{/plantillas/{id}/versiones(
+                                           id=${plantilla.idPlantilla}
+                                           )}">
+                                            Versiones
+                                        </a>
+
                                         <form method="post"
                                               th:action="@{/plantillas/{id}/estado(
                                               id=${plantilla.idPlantilla}
