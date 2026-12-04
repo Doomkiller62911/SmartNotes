@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Comparar versiones | SmartNotes</title>
+
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+              th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+
+        <style>
+            body {
+                background: #f7f8fd;
+                color: #122438;
+            }
+
+            .panel {
+                background: white;
+                border: 1px solid #e6e9f0;
+                border-radius: 12px;
+                padding: 28px;
+            }
+
+            .valor {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+        </style>
+    </head>
+
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <main class="container py-5">
+
+            <p class="fw-bold text-primary">
+                SmartNotes · Notas de Planta
+            </p>
+
+            <div class="d-flex flex-wrap justify-content-between
+                 align-items-center gap-3 mb-3">
+
+                <h1 class="fw-bold mb-0">Comparar versiones</h1>
+
+                <a th:href="@{/plantillas/{id}/versiones(id=${plantillaActual.idPlantilla})}"
+                   class="btn btn-outline-primary">
+                    Volver a las versiones
+                </a>
+            </div>
+
+            <p class="text-secondary mb-4">
+                Cambios de
+                <strong th:text="${plantillaActual.nombre}">Plantilla</strong>
+                entre la versión
+                <strong th:text="${versionAnterior.numeroVersion}">1</strong>
+                y la versión
+                <strong th:text="${versionNueva.numeroVersion}">2</strong>.
+            </p>
+
+            <section class="panel">
+
+                <div class="d-flex flex-wrap justify-content-between
+                     align-items-center gap-2 mb-4">
+
+                    <h2 class="h5 mb-0">Diferencias por campo</h2>
+
+                    <span class="badge text-bg-warning"
+                          th:text="|${#lists.size(cambios.?[cambio])} campos cambiaron|">
+                        Cantidad
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-top">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Campo</th>
+
+                                <th scope="col">
+                                    <span th:text="'Versión ' + ${versionAnterior.numeroVersion}">
+                                        Versión 1
+                                    </span>
+                                    <div class="small fw-normal text-secondary"
+                                         th:text="${versionAnterior.fechaVersion != null
+                                         ? #temporals.format(versionAnterior.fechaVersion, 'dd/MM/yyyy HH:mm')
+                                         : ''}">
+                                    </div>
+                                </th>
+
+                                <th scope="col">
+                                    <span th:text="'Versión ' + ${versionNueva.numeroVersion}">
+                                        Versión 2
+                                    </span>
+                                    <div class="small fw-normal text-secondary"
+                                         th:text="${versionNueva.fechaVersion != null
+                                         ? #temporals.format(versionNueva.fechaVersion, 'dd/MM/yyyy HH:mm')
+                                         : ''}">
+                                    </div>
+                                </th>
+
+                                <th scope="col">Resultado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="c : ${cambios}"
+                                th:classappend="${c.cambio} ? 'table-warning' : ''">
+
+                                <th scope="row" th:text="${c.campo}">
+                                    Campo
+                                </th>
+
+                                <td class="valor"
+                                    th:text="${c.anterior.isEmpty() ? '(vacío)' : c.anterior}">
+                                    Anterior
+                                </td>
+
+                                <td class="valor"
+                                    th:text="${c.nuevo.isEmpty() ? '(vacío)' : c.nuevo}">
+                                    Nuevo
+                                </td>
+
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${c.cambio}
+                                          ? 'text-bg-warning'
+                                          : 'text-bg-light'"
+                                          th:text="${c.cambio}
+                                          ? 'Cambió'
+                                          : 'Sin cambios'">
+                                        Resultado
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section>
+        </main>
+    </body>
+</html>

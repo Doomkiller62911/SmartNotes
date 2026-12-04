@@ -260,6 +260,47 @@ public class PlantillaController {
 
         return "versionplantilla";
     }
+    
+    // Comparación entre dos versiones de una plantilla.
+    @GetMapping("/plantillas/{id}/versiones/comparar")
+    public String compararVersiones(
+            @PathVariable Integer id,
+            @RequestParam Integer a,
+            @RequestParam Integer b,
+            Authentication autenticacion,
+            Model model) {
+
+        exigirAdministrador(autenticacion);
+
+        // La versión más vieja siempre va como "anterior".
+        int menor = Math.min(a, b);
+        int mayor = Math.max(a, b);
+
+        try {
+            var versionAnterior = versionService.buscar(id, menor);
+            var versionNueva = versionService.buscar(id, mayor);
+
+            model.addAttribute(
+                    "plantillaActual",
+                    plantillaService.findById(id)
+            );
+
+            model.addAttribute("versionAnterior", versionAnterior);
+            model.addAttribute("versionNueva", versionNueva);
+
+            model.addAttribute(
+                    "cambios",
+                    versionService.comparar(versionAnterior, versionNueva)
+            );
+        } catch (IllegalArgumentException excepcion) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    excepcion.getMessage()
+            );
+        }
+
+        return "comparacionversiones";
+    }
 
     @PostMapping("/plantillas/{id}/estado")
     public String cambiarEstado(

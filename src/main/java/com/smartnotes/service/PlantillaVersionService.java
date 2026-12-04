@@ -6,6 +6,7 @@ import com.smartnotes.domain.PlantillaVersion;
 import com.smartnotes.domain.Rol;
 import com.smartnotes.domain.Usuario;
 import com.smartnotes.domain.Variable;
+import com.smartnotes.dto.CambioVersion;
 import com.smartnotes.repository.PlantillaVersionRepository;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class PlantillaVersionService {
-    
+
     private final PlantillaVersionRepository versionRepository;
 
     public PlantillaVersionService(PlantillaVersionRepository versionRepository) {
@@ -29,6 +30,7 @@ public class PlantillaVersionService {
                 .findByPlantillaIdPlantillaOrderByNumeroVersionDesc(idPlantilla);
     }
 
+    // Dice si la plantilla ya tiene al menos una versión guardada.
     public boolean tieneVersiones(Integer idPlantilla) {
         return versionRepository
                 .findTopByPlantillaIdPlantillaOrderByNumeroVersionDesc(idPlantilla)
@@ -45,6 +47,62 @@ public class PlantillaVersionService {
         }
 
         return version.get();
+    }
+
+    // Compara dos versiones campo por campo.
+    public List<CambioVersion> comparar(
+            PlantillaVersion anterior,
+            PlantillaVersion nueva) {
+
+        List<CambioVersion> cambios = new ArrayList<>();
+
+        cambios.add(crearCambio("Nombre",
+                anterior.getNombre(), nueva.getNombre()));
+
+        cambios.add(crearCambio("Descripción",
+                anterior.getDescripcion(), nueva.getDescripcion()));
+
+        cambios.add(crearCambio("Tipo asociado",
+                anterior.getTipoAsociado(), nueva.getTipoAsociado()));
+
+        cambios.add(crearCambio("Categoría",
+                anterior.getCategoria(), nueva.getCategoria()));
+
+        cambios.add(crearCambio("Perfiles autorizados",
+                anterior.getRoles(), nueva.getRoles()));
+
+        cambios.add(crearCambio("Requiere evidencia",
+                anterior.isRequiereEvidencia() ? "Sí" : "No",
+                nueva.isRequiereEvidencia() ? "Sí" : "No"));
+
+        cambios.add(crearCambio("Estado",
+                anterior.isActivo() ? "Activa" : "Inactiva",
+                nueva.isActivo() ? "Activa" : "Inactiva"));
+
+        cambios.add(crearCambio("Contenido",
+                anterior.getContenido(), nueva.getContenido()));
+
+        cambios.add(crearCambio("Variables",
+                anterior.getVariables(), nueva.getVariables()));
+
+        return cambios;
+    }
+
+    // Arma una fila de la comparación: dice si el valor cambió o no.
+    private CambioVersion crearCambio(
+            String campo,
+            String anterior,
+            String nuevo) {
+
+        String valorAnterior = anterior == null ? "" : anterior.trim();
+        String valorNuevo = nuevo == null ? "" : nuevo.trim();
+
+        return new CambioVersion(
+                campo,
+                valorAnterior,
+                valorNuevo,
+                !valorAnterior.equals(valorNuevo)
+        );
     }
 
     // Guarda una copia de cómo está la plantilla en este momento.
@@ -94,6 +152,7 @@ public class PlantillaVersionService {
         return String.join(", ", nombres);
     }
 
+    // Las variables de la plantilla, una por línea.
     private String textoVariables(Plantilla plantilla) {
         StringBuilder texto = new StringBuilder();
 

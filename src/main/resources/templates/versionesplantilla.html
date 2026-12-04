@@ -66,6 +66,50 @@
                     </span>
                 </div>
 
+                <!-- Elegir dos versiones para comparar -->
+                <form class="row g-3 align-items-end mb-4"
+                      method="get"
+                      th:if="${#lists.size(versiones) > 1}"
+                      th:action="@{/plantillas/{id}/versiones/comparar(
+                      id=${plantillaActual.idPlantilla}
+                      )}">
+
+                    <div class="col-sm-5 col-md-4">
+                        <label for="versionA" class="form-label">
+                            Comparar la versión
+                        </label>
+
+                        <select id="versionA" name="a" class="form-select">
+                            <option th:each="v : ${versiones}"
+                                    th:value="${v.numeroVersion}"
+                                    th:text="'Versión ' + ${v.numeroVersion}">
+                                Versión
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-5 col-md-4">
+                        <label for="versionB" class="form-label">
+                            con la versión
+                        </label>
+
+                        <select id="versionB" name="b" class="form-select">
+                            <option th:each="v, iter : ${versiones}"
+                                    th:value="${v.numeroVersion}"
+                                    th:selected="${iter.index == 1}"
+                                    th:text="'Versión ' + ${v.numeroVersion}">
+                                Versión
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-2 col-md-4">
+                        <button type="submit" class="btn btn-primary">
+                            Comparar
+                        </button>
+                    </div>
+                </form>
+
                 <div class="table-responsive">
                     <table class="table align-middle">
 
