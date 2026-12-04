@@ -49,7 +49,9 @@
                                 </div>
 
                                 <div class="small text-secondary">
-                                    [[#{notificacion.nota}]] #[[${n.nota.idNota}]]
+                                    <a th:href="@{/Generador_Notas/notas/{id}(id=${n.nota.idNota})}">
+                                        [[#{notificacion.nota}]] #[[${n.nota.idNota}]]
+                                    </a>
                                     ·
                                     [[${#temporals.format(n.fechaCreacion, 'dd/MM/yyyy HH:mm')}]]
                                 </div>

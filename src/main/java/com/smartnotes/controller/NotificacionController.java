@@ -1,4 +1,4 @@
-package com.smartnotes.domain;
+package com.smartnotes.controller;
 
 import com.smartnotes.service.NotificacionService;
 import java.security.Principal;

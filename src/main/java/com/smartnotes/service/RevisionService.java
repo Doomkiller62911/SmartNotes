@@ -18,6 +18,7 @@ public class RevisionService {
     private final NotaCorreccionRepository notaCorreccionRepository;
     private final NotaHistorialService notaHistorialService;
     private final ActividadService actividadService;
+    private final NotificacionService notificacionService;
 
     @Transactional(readOnly = true)
     public List<NotaCorreccion> listarPendientes() {
@@ -52,6 +53,9 @@ public class RevisionService {
                 "APROBAR",
                 "Nota",
                 "Nota #" + nota.getIdNota() + " aprobada");
+                   
+        notificacionService.crear(nota.getUsuario(), nota, "APROBADA", null);
+        
     }
 
     // El motivo es obligatorio (HU 11). Lanza IllegalStateException si ya no está pendiente
@@ -77,8 +81,11 @@ public class RevisionService {
                 "RECHAZAR",
                 "Nota",
                 "Nota #" + nota.getIdNota() + " rechazada");
-    }
 
+       notificacionService.crear(nota.getUsuario(), nota, "RECHAZADA", motivoLimpio);
+        
+    }
+    
     private NotaCorreccion exigirPendiente(Integer idNota) {
         NotaCorreccion nota = buscar(idNota);
         if (nota.getEstado() != EstadoNota.PENDIENTE_REVISION) {
