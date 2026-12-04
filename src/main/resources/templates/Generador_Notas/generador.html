@@ -93,12 +93,20 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="teamMemberId" class="form-label">
+                            <label for="buscarMiembro" class="form-label">
                                 Miembro del equipo
                             </label>
 
+                            <!-- Buscador: filtra la lista de abajo -->
+                            <input id="buscarMiembro"
+                                   type="search"
+                                   class="form-control mb-2"
+                                   placeholder="Buscar por nombre, número de empleado o área"
+                                   autocomplete="off">
+
                             <select id="teamMemberId"
                                     class="form-select"
+                                    size="5"
                                     th:field="*{teamMemberId}">
 
                                 <option value="">
@@ -107,10 +115,19 @@
 
                                 <option th:each="miembro : ${miembros}"
                                         th:value="${miembro.idTeamMember}"
-                                        th:text="${miembro.nombre + ' - ' + miembro.puesto}">
+                                        th:attr="data-busqueda=${miembro.numeroEmpleado + ' '
+                                        + miembro.nombre + ' '
+                                        + (miembro.puesto != null ? miembro.puesto : '') + ' '
+                                        + (miembro.area != null ? miembro.area : '')}"
+                                        th:text="${miembro.numeroEmpleado + ' - ' + miembro.nombre
+                                        + (miembro.area != null ? ' - ' + miembro.area : '')}">
                                     Miembro
                                 </option>
                             </select>
+
+                            <div id="sinResultadosMiembro" class="form-text text-danger d-none">
+                                No se encontraron miembros con ese dato.
+                            </div>
 
                             <div th:if="${#fields.hasErrors('teamMemberId')}"
                                  th:errors="*{teamMemberId}"
@@ -274,6 +291,51 @@
                 </div>
             </form>
         </main>
+
+        <!-- Filtro de la lista de miembros del equipo -->
+        <script>
+            (function () {
+                var buscador = document.getElementById('buscarMiembro');
+                var lista = document.getElementById('teamMemberId');
+                var aviso = document.getElementById('sinResultadosMiembro');
+
+                if (!buscador || !lista) {
+                    return;
+                }
+
+                // Quita tildes y pasa a minúsculas para comparar
+                function limpiar(texto) {
+                    return texto.toLowerCase()
+                            .normalize('NFD')
+                            .replace(/[\u0300-\u036f]/g, '');
+                }
+
+                buscador.addEventListener('input', function () {
+                    var texto = limpiar(buscador.value.trim());
+                    var coincidencias = 0;
+
+                    for (var i = 0; i < lista.options.length; i++) {
+                        var opcion = lista.options[i];
+
+                        // La opción "Selecciona un miembro" siempre se queda
+                        if (opcion.value === '') {
+                            continue;
+                        }
+
+                        var datos = limpiar(opcion.getAttribute('data-busqueda') || '');
+                        var coincide = datos.indexOf(texto) !== -1;
+
+                        opcion.hidden = !coincide;
+
+                        if (coincide) {
+                            coincidencias++;
+                        }
+                    }
+
+                    aviso.classList.toggle('d-none', coincidencias > 0);
+                });
+            })();
+        </script>
 
     </body>
 </html>
