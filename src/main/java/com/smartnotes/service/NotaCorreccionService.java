@@ -5,6 +5,7 @@ import com.smartnotes.domain.NotaCorreccion;
 import com.smartnotes.domain.Plantilla;
 import com.smartnotes.domain.PlantillaVariable;
 import com.smartnotes.domain.TeamMember;
+import com.smartnotes.domain.Usuario;
 import com.smartnotes.domain.Variable;
 import com.smartnotes.dto.NotaGeneradorForm;
 import com.smartnotes.repository.NotaCorreccionRepository;
@@ -16,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.smartnotes.domain.Usuario;
 
 @Service
 public class NotaCorreccionService {
@@ -25,16 +25,19 @@ public class NotaCorreccionService {
     private final PlantillaService plantillaService;
     private final TeamMemberService teamMemberService;
     private final NotaHistorialService notaHistorialService;
+    private final ActividadService actividadService;
 
     public NotaCorreccionService(
             NotaCorreccionRepository notaCorreccionRepository,
             PlantillaService plantillaService,
             TeamMemberService teamMemberService,
-            NotaHistorialService notaHistorialService) {
+            NotaHistorialService notaHistorialService,
+            ActividadService actividadService) {
         this.notaCorreccionRepository = notaCorreccionRepository;
         this.plantillaService = plantillaService;
         this.teamMemberService = teamMemberService;
         this.notaHistorialService = notaHistorialService;
+        this.actividadService = actividadService;
     }
 
     public List<NotaCorreccion> findAll() {
@@ -98,16 +101,20 @@ public class NotaCorreccionService {
 
         NotaCorreccion guardada = notaCorreccionRepository.save(nota);
 
-        // Primer evento del historial de la nota
         notaHistorialService.registrar(guardada, null, guardada.getEstado(), usuario,
                 guardada.getEstado() == EstadoNota.BORRADOR
                 ? "Nota guardada como borrador"
                 : "Nota enviada a revisión");
 
+        actividadService.registrarActividad(
+                "CREAR",
+                "Nota",
+                "Nota #" + guardada.getIdNota()
+                + " (" + guardada.getEstado().name() + ")");
+
         return guardada;
     }
 
-    // Solo se pueden editar notas en BORRADOR o RECHAZADA
     public boolean esEditable(NotaCorreccion nota) {
         return nota.getEstado() == EstadoNota.BORRADOR
                 || nota.getEstado() == EstadoNota.RECHAZADA;
@@ -126,7 +133,6 @@ public class NotaCorreccionService {
         EstadoNota estadoAnterior = nota.getEstado();
         boolean eraRechazada = estadoAnterior == EstadoNota.RECHAZADA;
 
-        // Una nota rechazada solo se corrige para reenviarla: nunca vuelve a borrador
         if (eraRechazada) {
             form.setGuardarComoBorrador(false);
         }
@@ -141,8 +147,6 @@ public class NotaCorreccionService {
 
         NotaCorreccion guardada = notaCorreccionRepository.save(nota);
 
-        // El rechazo anterior queda en nota_historial (y motivo_rechazo se conserva
-        // para que Release lo vea al revisar de nuevo)
         if (estadoAnterior != guardada.getEstado()) {
             notaHistorialService.registrar(guardada, estadoAnterior,
                     guardada.getEstado(), usuario,
@@ -150,6 +154,13 @@ public class NotaCorreccionService {
                             ? "Nota corregida y reenviada a revisión"
                             : "Nota enviada a revisión");
         }
+
+        actividadService.registrarActividad(
+                "EDITAR",
+                "Nota",
+                "Nota #" + guardada.getIdNota()
+                + " (" + guardada.getEstado().name() + ")");
+
         return guardada;
     }
 
@@ -160,6 +171,11 @@ public class NotaCorreccionService {
             throw new IllegalArgumentException("Solo se pueden eliminar notas en Borrador.");
         }
         notaCorreccionRepository.delete(nota);
+
+        actividadService.registrarActividad(
+                "ELIMINAR",
+                "Nota",
+                "Nota #" + id);
     }
 
     private void validarFormulario(NotaGeneradorForm form) {
@@ -195,7 +211,6 @@ public class NotaCorreccionService {
         valores.put("descripcion", nullToEmpty(form.getDescripcion()));
         valores.put("correccion", nullToEmpty(form.getCorreccion()));
         valores.put("evidencias", normalizarEvidencias(form.getEvidencia()));
-        // Nombres utilizados por las plantillas del catálogo.
         valores.put("TM", nullToEmpty(teamMember.getNombre()));
         valores.put("FECHA ERROR", formatDate(form.getFechaInicio()));
         valores.put("FECHA DE INGRESO", formatDate(form.getFechaFin()));

@@ -321,14 +321,18 @@ public class NotaController {
 
         NotaGeneradorForm form = new NotaGeneradorForm();
 
-        form.setPlantillaId(
-                nota.getPlantilla().getIdPlantilla()
-        );
+                if (nota.getPlantilla() != null) {
+            form.setPlantillaId(
+                    nota.getPlantilla().getIdPlantilla()
+            );
+        }
 
-        form.setTeamMemberId(
-                nota.getTeamMember().getIdTeamMember()
-        );
-
+        if (nota.getTeamMember() != null) {
+            form.setTeamMemberId(
+                    nota.getTeamMember().getIdTeamMember()
+            );
+        }
+        
         form.setFechaInicio(nota.getFechaError());
         form.setFechaFin(nota.getFechaEmision());
         form.setDescripcion(nota.getDescripcionError());

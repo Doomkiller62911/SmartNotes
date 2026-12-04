@@ -37,6 +37,7 @@ public class PlantillaService {
     private final UsuarioRepository usuarioRepository;
     private final Validator validator;
     private final PlantillaVersionService versionService;
+    private final ActividadService actividadService;
 
     public PlantillaService(
             PlantillaRepository plantillaRepository,
@@ -46,7 +47,8 @@ public class PlantillaService {
             PlantillaVariableRepository relacionRepository,
             UsuarioRepository usuarioRepository,
             Validator validator,
-            PlantillaVersionService versionService) {
+            PlantillaVersionService versionService,
+            ActividadService actividadService) {
 
         this.plantillaRepository = plantillaRepository;
         this.categoriaRepository = categoriaRepository;
@@ -56,6 +58,7 @@ public class PlantillaService {
         this.usuarioRepository = usuarioRepository;
         this.validator = validator;
         this.versionService = versionService;
+        this.actividadService = actividadService;
     }
 
     public List<Plantilla> listarTodas() {
@@ -127,6 +130,12 @@ public class PlantillaService {
 
         plantilla.setActivo(activo);
         plantillaRepository.save(plantilla);
+
+        // Bitácora de actividad
+        actividadService.registrarActividad(
+                activo ? "ACTIVAR" : "DESACTIVAR",
+                "Plantilla",
+                "Plantilla: " + plantilla.getNombre());
     }
 
     public PlantillaFormulario obtenerFormulario(Integer id) {
@@ -237,6 +246,11 @@ public class PlantillaService {
             );
         }
 
+        // Se guarda antes de modificar para saber si es nueva o una edición.
+        String accion = formulario.getIdPlantilla() == null
+                ? "CREAR"
+                : "EDITAR";
+
         Plantilla plantilla = formulario.getIdPlantilla() == null
                 ? new Plantilla()
                 : obtenerPlantilla(formulario.getIdPlantilla());
@@ -305,6 +319,12 @@ public class PlantillaService {
 
         // Guardar una versión con el estado nuevo.
         versionService.guardarVersion(plantilla, usuario);
+
+        // Bitácora de actividad
+        actividadService.registrarActividad(
+                accion,
+                "Plantilla",
+                "Plantilla: " + plantilla.getNombre());
 
         return plantilla;
     }

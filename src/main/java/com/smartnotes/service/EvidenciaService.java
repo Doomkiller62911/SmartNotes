@@ -20,6 +20,7 @@ public class EvidenciaService {
 
     private final EvidenciaRepository evidenciaRepository;
     private final FirebaseStorageService firebaseStorageService;
+    private final ActividadService actividadService;
 
     @Transactional(readOnly = true)
     public List<Evidencia> getEvidencias(Integer idNota) {
@@ -42,6 +43,8 @@ public class EvidenciaService {
             }
         }
 
+        int guardados = 0;
+
         for (MultipartFile archivo : archivos) {
             if (archivo.isEmpty()) {
                 continue;
@@ -55,6 +58,16 @@ public class EvidenciaService {
             evidencia.setTipoArchivo(archivo.getContentType());
             evidencia.setTamanoBytes(archivo.getSize());
             evidenciaRepository.save(evidencia);
+
+            guardados++;
+        }
+
+        // Bitácora de actividad: una sola entrada por subida
+        if (guardados > 0) {
+            actividadService.registrarActividad(
+                    "SUBIR",
+                    "Evidencia",
+                    "Nota #" + nota.getIdNota() + ": " + guardados + " archivo(s)");
         }
     }
 
@@ -66,8 +79,16 @@ public class EvidenciaService {
             throw new IllegalArgumentException("Evidencia no encontrada.");
         }
         Evidencia evidencia = evidenciaOpt.get();
+        String nombreArchivo = evidencia.getNombreArchivo();
+
         firebaseStorageService.eliminarArchivo(evidencia.getUbicacionArchivo());
         evidenciaRepository.delete(evidencia);
+
+        // Bitácora de actividad
+        actividadService.registrarActividad(
+                "ELIMINAR",
+                "Evidencia",
+                "Nota #" + idNota + ": " + nombreArchivo);
     }
 
     private void validar(MultipartFile archivo) {
