@@ -1,17 +1,5 @@
 package com.smartnotes.service;
 
-import java.text.Normalizer;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.smartnotes.domain.Categoria;
 import com.smartnotes.domain.Plantilla;
 import com.smartnotes.domain.PlantillaVariable;
@@ -25,8 +13,17 @@ import com.smartnotes.repository.PlantillaVariableRepository;
 import com.smartnotes.repository.RolRepository;
 import com.smartnotes.repository.UsuarioRepository;
 import com.smartnotes.repository.VariableRepository;
-
 import jakarta.validation.Validator;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
@@ -39,6 +36,7 @@ public class PlantillaService {
     private final PlantillaVariableRepository relacionRepository;
     private final UsuarioRepository usuarioRepository;
     private final Validator validator;
+    private final PlantillaVersionService versionService;
 
     public PlantillaService(
             PlantillaRepository plantillaRepository,
@@ -47,7 +45,8 @@ public class PlantillaService {
             VariableRepository variableRepository,
             PlantillaVariableRepository relacionRepository,
             UsuarioRepository usuarioRepository,
-            Validator validator) {
+            Validator validator,
+            PlantillaVersionService versionService) {
 
         this.plantillaRepository = plantillaRepository;
         this.categoriaRepository = categoriaRepository;
@@ -56,6 +55,7 @@ public class PlantillaService {
         this.relacionRepository = relacionRepository;
         this.usuarioRepository = usuarioRepository;
         this.validator = validator;
+        this.versionService = versionService;
     }
 
     public List<Plantilla> listarTodas() {
@@ -241,6 +241,18 @@ public class PlantillaService {
                 ? new Plantilla()
                 : obtenerPlantilla(formulario.getIdPlantilla());
 
+        // Si la plantilla ya existía y todavía no tiene versiones,
+        // se guarda primero cómo estaba, para no perder su estado anterior.
+        if (plantilla.getIdPlantilla() != null
+                && !versionService.tieneVersiones(plantilla.getIdPlantilla())) {
+
+            cargarRelaciones(plantilla);
+            versionService.guardarVersion(
+                    plantilla,
+                    plantilla.getUsuarioModificacion()
+            );
+        }
+
         plantilla.setNombre(nombre);
         plantilla.setDescripcion(formulario.getDescripcion().trim());
         plantilla.setTipoAsociado(
@@ -290,6 +302,9 @@ public class PlantillaService {
 
         relacionRepository.saveAll(nuevas);
         plantilla.getVariables().addAll(nuevas);
+
+        // Guardar una versión con el estado nuevo.
+        versionService.guardarVersion(plantilla, usuario);
 
         return plantilla;
     }
