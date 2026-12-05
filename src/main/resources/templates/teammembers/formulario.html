@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/fragmentos :: head}"></head>
+
+    <body>
+
+        <aside th:replace="~{general/fragmentos :: header}"></aside>
+
+        <main class="container-fluid p-4 p-lg-5">
+
+            <div th:replace="~{general/fragmentos :: usuarioActual}"></div>
+
+            <div class="mb-4">
+                <h1 class="h3 fw-bold mb-1"
+                    th:text="${miembro.idTeamMember == null} ? #{teammember.form.nuevo} : #{teammember.form.editar}">
+                    Nuevo Team Member
+                </h1>
+                <p class="text-secondary mb-0" th:text="#{teammember.form.ayuda}">
+                    Los campos con * son obligatorios.
+                </p>
+            </div>
+
+            <form class="sn-panel"
+                  th:object="${miembro}"
+                  th:action="@{/teammembers/guardar}"
+                  method="post">
+
+                <div class="alert alert-danger" role="alert"
+                     th:if="${error}" th:text="${error}"></div>
+
+                <div class="alert alert-danger" role="alert"
+                     th:if="${#fields.hasAnyErrors()}">
+                    <p class="fw-bold mb-2" th:text="#{teammember.form.revisa}">
+                        Revisa los siguientes datos:
+                    </p>
+                    <ul class="mb-0">
+                        <li th:each="err : ${#fields.allErrors()}" th:text="${err}">
+                            Error de validación
+                        </li>
+                    </ul>
+                </div>
+
+                <input type="hidden" th:field="*{idTeamMember}">
+
+                <div class="row g-4">
+
+                    <div class="col-md-4">
+                        <label for="numeroEmpleado" class="form-label"
+                               th:text="#{teammember.numero}">Número de empleado *</label>
+                        <input type="text" class="form-control" id="numeroEmpleado"
+                               th:field="*{numeroEmpleado}" maxlength="20" required>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="nombre" class="form-label"
+                               th:text="#{teammember.nombre}">Nombre completo *</label>
+                        <input type="text" class="form-control" id="nombre"
+                               th:field="*{nombre}" maxlength="100" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="puesto" class="form-label"
+                               th:text="#{teammember.puesto}">Puesto</label>
+                        <input type="text" class="form-control" id="puesto"
+                               th:field="*{puesto}" maxlength="50">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="area" class="form-label"
+                               th:text="#{teammember.area}">Área</label>
+                        <input type="text" class="form-control" id="area"
+                               th:field="*{area}" maxlength="50">
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" class="form-check-input" id="activo"
+                                   th:field="*{activo}">
+                            <label class="form-check-label" for="activo"
+                                   th:text="#{teammember.activoCheck}">Team Member activo</label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-flex flex-wrap justify-content-end gap-3">
+                        <a th:href="@{/teammembers/listado}" class="btn btn-outline-secondary"
+                           th:text="#{teammember.cancelar}">Cancelar</a>
+                        <button type="submit" class="btn btn-primary"
+                                th:text="#{teammember.guardar}">Guardar Team Member</button>
+                    </div>
+
+                </div>
+            </form>
+
+        </main>
+
+    </body>
+</html>

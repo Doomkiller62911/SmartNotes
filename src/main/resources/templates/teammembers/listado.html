@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/fragmentos :: head}"></head>
+
+    <body>
+
+        <aside th:replace="~{general/fragmentos :: header}"></aside>
+
+        <main class="container-fluid p-4 p-lg-5">
+
+            <div th:replace="~{general/fragmentos :: usuarioActual}"></div>
+
+            <div class="mb-4">
+                <h1 class="h3 fw-bold mb-1" th:text="#{teammember.titulo}">Team Members</h1>
+                <p class="text-secondary mb-0" th:text="#{teammember.subtitulo}">
+                    Personas a las que se les puede asignar una nota de corrección.
+                </p>
+            </div>
+
+            <div class="alert alert-success" role="alert"
+                 th:if="${todoOk}" th:text="${todoOk}"></div>
+            <div class="alert alert-danger" role="alert"
+                 th:if="${error}" th:text="${error}"></div>
+
+            <section class="sn-panel">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0" th:text="#{teammember.listado}">Listado de Team Members</h2>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge bg-primary" th:text="${totalMiembros}">0</span>
+                        <a th:href="@{/teammembers/nuevo}" class="btn btn-sm btn-primary"
+                           th:text="#{teammember.nuevo}">
+                            Nuevo Team Member
+                        </a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" th:text="#{teammember.col.numero}">N.º empleado</th>
+                                <th scope="col" th:text="#{teammember.col.nombre}">Nombre</th>
+                                <th scope="col" th:text="#{teammember.col.puesto}">Puesto</th>
+                                <th scope="col" th:text="#{teammember.col.area}">Área</th>
+                                <th scope="col" th:text="#{teammember.col.estado}">Estado</th>
+                                <th scope="col" th:text="#{teammember.col.acciones}">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:if="${#lists.isEmpty(miembros)}">
+                                <td colspan="6" class="text-center text-secondary py-4"
+                                    th:text="#{teammember.sinMiembros}">
+                                    No hay Team Members registrados.
+                                </td>
+                            </tr>
+
+                            <tr th:each="m : ${miembros}">
+                                <td th:text="${m.numeroEmpleado}"></td>
+                                <td th:text="${m.nombre}"></td>
+                                <td th:text="${m.puesto}"></td>
+                                <td th:text="${m.area}"></td>
+
+                                <td>
+                                    <span class="badge bg-success" th:if="${m.activo}"
+                                          th:text="#{teammember.activo}">Activo</span>
+                                    <span class="badge bg-secondary" th:unless="${m.activo}"
+                                          th:text="#{teammember.inactivo}">Inactivo</span>
+                                </td>
+
+                                <td>
+                                    <a th:href="@{/teammembers/{id}/editar(id=${m.idTeamMember})}"
+                                       class="btn btn-sm btn-primary"
+                                       th:text="#{teammember.editar}">
+                                        Editar
+                                    </a>
+
+                                    <form th:action="@{/teammembers/{id}/estado(id=${m.idTeamMember})}"
+                                          method="post" class="d-inline">
+                                        <input type="hidden" name="activa"
+                                               th:value="${!m.activo}">
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                th:text="${m.activo ? #messages.msg('teammember.desactivar') : #messages.msg('teammember.activar')}">
+                                            Desactivar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </body>
+</html>

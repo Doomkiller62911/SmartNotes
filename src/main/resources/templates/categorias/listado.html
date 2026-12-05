@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/fragmentos :: head}"></head>
+
+    <body>
+
+        <aside th:replace="~{general/fragmentos :: header}"></aside>
+
+        <main class="container-fluid p-4 p-lg-5">
+
+            <div th:replace="~{general/fragmentos :: usuarioActual}"></div>
+
+            <div class="mb-4">
+                <h1 class="h3 fw-bold mb-1" th:text="#{categoria.titulo}">Categorías</h1>
+                <p class="text-secondary mb-0" th:text="#{categoria.subtitulo}">
+                    Categorías para clasificar las plantillas y las notas de corrección.
+                </p>
+            </div>
+
+            <div class="alert alert-success" role="alert"
+                 th:if="${todoOk}" th:text="${todoOk}"></div>
+            <div class="alert alert-danger" role="alert"
+                 th:if="${error}" th:text="${error}"></div>
+
+            <section class="sn-panel">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0" th:text="#{categoria.listado}">Listado de categorías</h2>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge bg-primary" th:text="${totalCategorias}">0</span>
+                        <a th:href="@{/categorias/nueva}" class="btn btn-sm btn-primary"
+                           th:text="#{categoria.nueva}">
+                            Nueva categoría
+                        </a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col" th:text="#{categoria.col.nombre}">Nombre</th>
+                                <th scope="col" th:text="#{categoria.col.descripcion}">Descripción</th>
+                                <th scope="col" th:text="#{categoria.col.estado}">Estado</th>
+                                <th scope="col" th:text="#{categoria.col.acciones}">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:if="${#lists.isEmpty(categorias)}">
+                                <td colspan="5" class="text-center text-secondary py-4"
+                                    th:text="#{categoria.sinCategorias}">
+                                    No hay categorías registradas.
+                                </td>
+                            </tr>
+
+                            <tr th:each="c : ${categorias}">
+                                <td th:text="${c.idCategoria}"></td>
+                                <td th:text="${c.nombre}"></td>
+                                <td th:text="${c.descripcion}"></td>
+
+                                <td>
+                                    <span class="badge bg-success" th:if="${c.activo}"
+                                          th:text="#{categoria.activa}">Activa</span>
+                                    <span class="badge bg-secondary" th:unless="${c.activo}"
+                                          th:text="#{categoria.inactiva}">Inactiva</span>
+                                </td>
+
+                                <td>
+                                    <a th:href="@{/categorias/{id}/editar(id=${c.idCategoria})}"
+                                       class="btn btn-sm btn-primary"
+                                       th:text="#{categoria.editar}">
+                                        Editar
+                                    </a>
+
+                                    <form th:action="@{/categorias/{id}/estado(id=${c.idCategoria})}"
+                                          method="post" class="d-inline">
+                                        <input type="hidden" name="activa"
+                                               th:value="${!c.activo}">
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                th:text="${c.activo ? #messages.msg('categoria.desactivar') : #messages.msg('categoria.activar')}">
+                                            Desactivar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </body>
+</html>

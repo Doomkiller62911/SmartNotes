@@ -90,6 +90,7 @@ public class NotaCorreccionService {
 
         Plantilla plantilla = plantillaService.findById(form.getPlantillaId());
         TeamMember teamMember = teamMemberService.findById(form.getTeamMemberId());
+        exigirTeamMemberActivo(teamMember);   // HU 18
         NotaCorreccion nota = new NotaCorreccion();
         nota.setUsuario(usuario);
         nota.setCategoria(plantilla.getCategoria());
@@ -139,7 +140,12 @@ public class NotaCorreccionService {
 
         Plantilla plantilla = plantillaService.findById(form.getPlantillaId());
         TeamMember teamMember = teamMemberService.findById(form.getTeamMemberId());
-
+        // HU 18: un Team Member inactivo solo se acepta si la nota ya lo tenía
+        boolean cambioMiembro = nota.getTeamMember() == null
+                || !nota.getTeamMember().getIdTeamMember().equals(teamMember.getIdTeamMember());
+        if (cambioMiembro) {
+            exigirTeamMemberActivo(teamMember);
+        }
         nota.setPlantilla(plantilla);
         nota.setTeamMember(teamMember);
         aplicarFormulario(nota, form);
@@ -177,7 +183,15 @@ public class NotaCorreccionService {
                 "Nota",
                 "Nota #" + id);
     }
-
+    
+    // HU 18: los Team Members inactivos no se pueden elegir en notas nuevas
+    private void exigirTeamMemberActivo(TeamMember teamMember) {
+        if (!teamMember.isActivo()) {
+            throw new IllegalArgumentException(
+                    "El Team Member seleccionado está inactivo.");
+        }
+    }
+    
     private void validarFormulario(NotaGeneradorForm form) {
         List<String> errores = validarNota(form);
         if (!errores.isEmpty()) {

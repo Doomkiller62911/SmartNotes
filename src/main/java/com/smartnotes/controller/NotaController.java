@@ -95,7 +95,7 @@ public class NotaController {
 
         model.addAttribute(
                 "miembros",
-                teamMemberService.findAll()
+                teamMemberService.findAllActive()
         );
     }
 
