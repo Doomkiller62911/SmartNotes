@@ -22,7 +22,7 @@ public class SecurityConfig {
     };
     
     public static final String[] ADMIN_OR_RELEASE_URLS = {
-         "/revision/**"
+         "/revision/**", "/metricas/**"
     };
     
     public static final String[] REDACTORES_URLS = {

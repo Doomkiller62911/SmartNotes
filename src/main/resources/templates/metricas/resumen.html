@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/fragmentos :: head}"></head>
+
+    <body>
+
+        <aside th:replace="~{general/fragmentos :: header}"></aside>
+
+        <main class="container-fluid p-4 p-lg-5">
+
+            <div th:replace="~{general/fragmentos :: usuarioActual}"></div>
+
+            <div class="mb-4">
+                <h1 class="h3 fw-bold mb-1" th:text="#{metricas.titulo}">Métricas</h1>
+                <p class="text-secondary mb-0" th:text="#{metricas.subtitulo}">
+                    Resumen de las notas de corrección por estado y categoría.
+                </p>
+            </div>
+
+            <div class="alert alert-danger" role="alert"
+                 th:if="${error}" th:text="${error}"></div>
+
+            <!-- Filtros -->
+            <form class="sn-panel mb-4" th:action="@{/metricas}" method="get">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-3">
+                        <label for="desde" class="form-label" th:text="#{metricas.desde}">Desde</label>
+                        <input type="date" class="form-control" id="desde" name="desde"
+                               th:value="${desde}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="hasta" class="form-label" th:text="#{metricas.hasta}">Hasta</label>
+                        <input type="date" class="form-control" id="hasta" name="hasta"
+                               th:value="${hasta}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="idCategoria" class="form-label" th:text="#{metricas.categoria}">Categoría</label>
+                        <select class="form-select" id="idCategoria" name="idCategoria">
+                            <option value="" th:text="#{metricas.todas}">Todas</option>
+                            <option th:each="c : ${categorias}"
+                                    th:value="${c.idCategoria}"
+                                    th:text="${c.nombre}"
+                                    th:selected="${idCategoria != null and idCategoria == c.idCategoria}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" th:text="#{metricas.filtrar}">Filtrar</button>
+                        <a th:href="@{/metricas}" class="btn btn-outline-secondary"
+                           th:text="#{metricas.limpiar}">Limpiar</a>
+                    </div>
+
+                </div>
+            </form>
+
+            <!-- Sin datos -->
+            <div class="alert alert-info" role="alert"
+                 th:if="${resultado.sinDatos}" th:text="#{metricas.sinDatos}">
+                No hay notas para los filtros seleccionados.
+            </div>
+
+            <th:block th:unless="${resultado.sinDatos}">
+
+                <!-- Tarjetas de totales -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="sn-panel text-center h-100">
+                            <div class="text-secondary small" th:text="#{metricas.total}">Total de notas</div>
+                            <div class="display-6 fw-bold" th:text="${resultado.totales.total}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="sn-panel text-center h-100">
+                            <div class="text-secondary small" th:text="#{metricas.aprobadas}">Aprobadas</div>
+                            <div class="display-6 fw-bold text-success" th:text="${resultado.totales.aprobadas}">0</div>
+                            <div class="small text-secondary" th:text="${resultado.totales.porcentajeAprobadas} + '%'">0%</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="sn-panel text-center h-100">
+                            <div class="text-secondary small" th:text="#{metricas.rechazadas}">Rechazadas</div>
+                            <div class="display-6 fw-bold text-danger" th:text="${resultado.totales.rechazadas}">0</div>
+                            <div class="small text-secondary" th:text="${resultado.totales.porcentajeRechazadas} + '%'">0%</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="sn-panel text-center h-100">
+                            <div class="text-secondary small" th:text="#{metricas.pendientes}">Pendientes</div>
+                            <div class="display-6 fw-bold text-warning" th:text="${resultado.totales.pendientes}">0</div>
+                            <div class="small text-secondary" th:text="${resultado.totales.porcentajePendientes} + '%'">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de proporción -->
+                <section class="sn-panel mb-4">
+                    <h2 class="h6 mb-3" th:text="#{metricas.distribucion}">Distribución por estado</h2>
+                    <div class="progress" style="height: 24px;">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             th:style="'width:' + ${resultado.totales.porcentajeAprobadas} + '%'"
+                             th:text="${resultado.totales.porcentajeAprobadas > 8 ? resultado.totales.porcentajeAprobadas + '%' : ''}"></div>
+                        <div class="progress-bar bg-danger" role="progressbar"
+                             th:style="'width:' + ${resultado.totales.porcentajeRechazadas} + '%'"
+                             th:text="${resultado.totales.porcentajeRechazadas > 8 ? resultado.totales.porcentajeRechazadas + '%' : ''}"></div>
+                        <div class="progress-bar bg-warning text-dark" role="progressbar"
+                             th:style="'width:' + ${resultado.totales.porcentajePendientes} + '%'"
+                             th:text="${resultado.totales.porcentajePendientes > 8 ? resultado.totales.porcentajePendientes + '%' : ''}"></div>
+                    </div>
+                    <div class="small text-secondary mt-2" th:text="#{metricas.nota.borradores(${resultado.totales.borradores})}">
+                        Borradores: 0
+                    </div>
+                </section>
+
+                <!-- Tabla por categoría -->
+                <section class="sn-panel">
+                    <h2 class="h5 mb-3" th:text="#{metricas.porCategoria}">Por categoría</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" th:text="#{metricas.categoria}">Categoría</th>
+                                    <th scope="col" th:text="#{metricas.total}">Total</th>
+                                    <th scope="col" th:text="#{metricas.aprobadas}">Aprobadas</th>
+                                    <th scope="col" th:text="#{metricas.rechazadas}">Rechazadas</th>
+                                    <th scope="col" th:text="#{metricas.pendientes}">Pendientes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="fila : ${resultado.porCategoria}">
+                                    <td th:text="${fila.key}"></td>
+                                    <td class="fw-semibold" th:text="${fila.value.total}"></td>
+                                    <td th:text="${fila.value.aprobadas}"></td>
+                                    <td th:text="${fila.value.rechazadas}"></td>
+                                    <td th:text="${fila.value.pendientes}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </th:block>
+
+        </main>
+
+    </body>
+</html>
