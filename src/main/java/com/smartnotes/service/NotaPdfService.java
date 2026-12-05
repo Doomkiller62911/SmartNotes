@@ -43,7 +43,7 @@ public class NotaPdfService {
     private final EvidenciaService evidenciaService;
     private final ActividadService actividadService;
 
-    @Transactional(readOnly = true)
+    @Transactional
     public byte[] generar(Integer idNota) {
         NotaCorreccion nota = notaCorreccionService.findById(idNota);
         List<Evidencia> evidencias = evidenciaService.getEvidencias(idNota);
