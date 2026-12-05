@@ -30,7 +30,7 @@ public class SecurityConfig {
     };
     
     public static final String[] BITACORA_URLS = {
-        "/bitacora/**"
+        "/bitacora/**", "/notas/*/pdf"
     };
     
     @Bean

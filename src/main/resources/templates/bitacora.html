@@ -308,11 +308,10 @@
                                                       : '-'}">10/09/2024</span>
                                             </div>
 
-                                            <button type="button"
-                                                    class="btn btn-primary btn-sm w-100 d-print-none"
-                                                    onclick="window.print()">
+                                            <a th:href="@{/notas/{id}/pdf(id=${seleccionada.idNota})}"
+                                               class="btn btn-primary btn-sm w-100 d-print-none">
                                                 <i class="fa-solid fa-download me-1"></i><span th:text="#{bitacora.exportar}">Exportar PDF</span>
-                                            </button>
+                                            </a>
                                         </div>
                                     </div>
 

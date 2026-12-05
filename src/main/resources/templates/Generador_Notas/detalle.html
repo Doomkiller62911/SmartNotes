@@ -43,10 +43,16 @@
                     </div>
                 </div>
 
-                <a th:href="@{/Generador_Notas/notas}"
-                   class="btn btn-outline-primary">
-                    Volver a notas guardadas
-                </a>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/Generador_Notas/notas}"
+                       class="btn btn-outline-primary">
+                        Volver a notas guardadas
+                    </a>
+                    <a th:href="@{/notas/{id}/pdf(id=${nota.idNota})}"
+                       class="btn btn-primary">
+                        <i class="fa-solid fa-download me-1"></i><span th:text="#{bitacora.exportar}">Exportar PDF</span>
+                    </a>
+                </div>
             </div>
 
             <section class="sn-panel mb-4">
@@ -203,12 +209,6 @@
 
         </main>
 
-
-        <!DOCTYPE html>
-    <html lang="es" xmlns:th="http://www.thymeleaf.org">
-
-        <head th:replace="~{general/fragmentos :: head}"></head>
-
         <script>
             (function () {
                 var formulario = document.getElementById('formEvidencias');
@@ -237,209 +237,5 @@
             })();
         </script>
 
-
-        <body>
-
-            <aside th:replace="~{general/fragmentos :: header}"></aside>
-
-            <main class="container-fluid p-4 p-lg-5">
-
-                <div th:replace="~{general/fragmentos :: usuarioActual}"></div>
-                <div class="alert alert-success" th:if="${todoOk}" th:text="${todoOk}"></div>
-                <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
-
-                <div class="d-flex flex-wrap justify-content-between
-                     align-items-center gap-3 mb-4">
-
-                    <h1 class="fw-bold mb-0">Detalle de la nota</h1>
-
-                    <div th:if="${nota.estado.name() == 'RECHAZADA'}"
-                         class="alert alert-danger" role="alert">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                            <div>
-                                <strong th:text="#{nota.rechazada.titulo}">Nota rechazada por Release</strong>
-                                <div style="white-space: pre-wrap; overflow-wrap: anywhere;">
-                                    <span th:text="#{nota.rechazada.motivo}">Motivo</span>:
-                                    <span th:text="${nota.motivoRechazo}"></span>
-                                </div>
-                                <div class="small" th:if="${nota.revisor != null}">
-                                    <span th:text="#{nota.rechazada.revisor}">Revisada por</span>:
-                                    <span th:text="${nota.revisor.nombre + ' ' + nota.revisor.apellidoPaterno}"></span>
-                                    <span th:if="${nota.fechaRevision != null}"
-                                          th:text="'(' + ${#temporals.format(nota.fechaRevision, 'dd/MM/yyyy HH:mm')} + ')'"></span>
-                                </div>
-                            </div>
-
-                            <a th:href="@{/Generador_Notas/notas/{id}/editar(id=${nota.idNota})}"
-                               class="btn btn-danger" th:text="#{nota.corregir}">
-                                Corregir y reenviar
-                            </a>
-                        </div>
-                    </div>
-
-                    <a th:href="@{/Generador_Notas/notas}"
-                       class="btn btn-outline-primary">
-                        Volver a notas guardadas
-                    </a>
-                </div>
-
-                <section class="sn-panel mb-4">
-                    <h2 class="h5 mb-4">Información de la nota</h2>
-
-                    <div class="row g-4">
-
-                        <div class="col-md-6">
-                            <div class="text-secondary small">ID</div>
-                            <div class="fw-semibold"
-                                 th:text="${nota.idNota}">
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="text-secondary small">Estado</div>
-                            <span class="badge bg-primary" 
-                                  th:text="#{'nota.estado.' + ${nota.estado.name()}}">
-                            </span>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="text-secondary small">Plantilla</div>
-                            <div th:text="${nota.plantilla != null
-                                 ? nota.plantilla.nombre
-                                 : 'Sin plantilla'}">
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="text-secondary small">Miembro del equipo</div>
-                            <div th:text="${nota.teamMember != null
-                                 ? nota.teamMember.nombre
-                                 : 'Sin miembro asignado'}">
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="text-secondary small">Categoría</div>
-                            <div th:text="${nota.categoria != null
-                                 ? nota.categoria.nombre
-                                 : 'Sin categoría'}">
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="text-secondary small">Registrado por</div>
-                            <div th:text="${nota.usuario != null
-                                 ? nota.usuario.nombre
-                                 + ' '
-                                 + nota.usuario.apellidoPaterno
-                                 : 'Sin usuario asignado'}">
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="text-secondary small">Fecha del error</div>
-                            <div th:text="${nota.fechaError != null
-                                 ? #temporals.format(
-                                 nota.fechaError, 'dd/MM/yyyy')
-                                 : 'Sin fecha'}">
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="text-secondary small">Fecha de emisión</div>
-                            <div th:text="${nota.fechaEmision != null
-                                 ? #temporals.format(
-                                 nota.fechaEmision, 'dd/MM/yyyy')
-                                 : 'Sin fecha'}">
-                            </div>
-                        </div>
-
-                    </div>
-                </section>
-
-                <section class="sn-panel mb-4">
-                    <h2 class="h5 mb-3">Contenido generado</h2>
-
-                    <div class="sn-texto-plantilla"
-                         style="white-space: pre-wrap; overflow-wrap: anywhere;"
-                         th:text="${nota.contenidoGenerado}">
-                    </div>
-                </section>
-
-                <section class="sn-panel">
-
-                    <div class="mb-4">
-                        <h2 class="h5">Descripción</h2>
-                        <p class="mb-0"
-                           style="white-space: pre-wrap; overflow-wrap: anywhere;"
-                           th:text="${nota.descripcionError}">
-                        </p>
-                    </div>
-
-                    <div class="mb-4">
-                        <h2 class="h5">Corrección realizada</h2>
-                        <p class="mb-0"
-                           style="white-space: pre-wrap; overflow-wrap: anywhere;"
-                           th:text="${nota.correccionRealizada}">
-                        </p>
-                    </div>
-
-                    <div>
-                        <h2 class="h5">Evidencias</h2>
-
-                        <!-- Evidencia escrita, solo si tiene texto -->
-                        <p class="mb-0"
-                           style="white-space: pre-wrap; overflow-wrap: anywhere;"
-                           th:if="${nota.evidenciaObjetiva != null and !nota.evidenciaObjetiva.isBlank()}"
-                           th:text="${nota.evidenciaObjetiva}">
-                        </p>
-
-                        <!-- Archivos adjuntos -->
-                        <ul class="list-group mt-3" th:if="${!evidencias.isEmpty()}">
-                            <li class="list-group-item d-flex justify-content-between align-items-center"
-                                th:each="ev : ${evidencias}">
-                                <div>
-                                    <a th:href="${urlsEvidencia[ev.idEvidencia]}" target="_blank"
-                                       th:text="${ev.nombreArchivo}">archivo.pdf</a>
-                                    <div class="small text-secondary"
-                                         th:text="${ev.tamanoBytes != null ? ev.tamanoBytes / 1024 : 0} + ' KB'"></div>
-                                </div>
-
-                                <form th:if="${editable}"
-                                      th:action="@{/Generador_Notas/notas/{id}/evidencias/{idEv}/eliminar(id=${nota.idNota}, idEv=${ev.idEvidencia})}"
-                                      method="post"
-                                      onsubmit="return confirm('¿Eliminar este archivo?');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                </form>
-                            </li>
-                        </ul>
-
-                        <p class="text-secondary mt-3 mb-0" th:if="${evidencias.isEmpty()}">
-                            No hay archivos adjuntos.
-                        </p>
-
-                        <!-- Formulario para subir archivos -->
-                        <form th:if="${editable}"
-                              th:action="@{/Generador_Notas/notas/{id}/evidencias(id=${nota.idNota})}"
-                              method="post" enctype="multipart/form-data" class="mt-3"
-                              id="formEvidencias">
-                            <input type="file" name="archivos" id="archivosEvidencia" multiple
-                                   accept=".pdf,.jpg,.jpeg,.png"
-                                   class="form-control mb-2" required>
-                            <div class="text-danger small mb-2 d-none" id="errorArchivos"></div>
-                            <button type="submit" class="btn btn-primary">Subir archivos</button>
-                        </form>
-                    </div>
-
-                </section>
-
-                <div th:replace="~{general/historial :: linea(${historial})}"></div>
-
-            </main>
-
-        </body>
-    </html>
-
-
-</body>
+    </body>
 </html>
