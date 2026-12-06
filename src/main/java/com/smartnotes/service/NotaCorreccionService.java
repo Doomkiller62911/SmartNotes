@@ -1,3 +1,4 @@
+
 package com.smartnotes.service;
 
 import com.smartnotes.domain.EstadoNota;
@@ -26,18 +27,21 @@ public class NotaCorreccionService {
     private final TeamMemberService teamMemberService;
     private final NotaHistorialService notaHistorialService;
     private final ActividadService actividadService;
+    private final EvidenciaService evidenciaService;
 
     public NotaCorreccionService(
             NotaCorreccionRepository notaCorreccionRepository,
             PlantillaService plantillaService,
             TeamMemberService teamMemberService,
             NotaHistorialService notaHistorialService,
-            ActividadService actividadService) {
+            ActividadService actividadService,
+            EvidenciaService evidenciaService) {
         this.notaCorreccionRepository = notaCorreccionRepository;
         this.plantillaService = plantillaService;
         this.teamMemberService = teamMemberService;
         this.notaHistorialService = notaHistorialService;
         this.actividadService = actividadService;
+        this.evidenciaService = evidenciaService;
     }
 
     public List<NotaCorreccion> findAll() {
@@ -90,7 +94,13 @@ public class NotaCorreccionService {
 
         Plantilla plantilla = plantillaService.findById(form.getPlantillaId());
         TeamMember teamMember = teamMemberService.findById(form.getTeamMemberId());
-        exigirTeamMemberActivo(teamMember);   // HU 18
+
+        // HU 18: no permitir seleccionar Team Members inactivos.
+        exigirTeamMemberActivo(teamMember);
+
+        // Si la plantilla exige evidencia, validar antes de enviar a revisión.
+        validarEvidenciaRequerida(plantilla, form, null);
+
         NotaCorreccion nota = new NotaCorreccion();
         nota.setUsuario(usuario);
         nota.setCategoria(plantilla.getCategoria());
@@ -121,6 +131,32 @@ public class NotaCorreccionService {
                 || nota.getEstado() == EstadoNota.RECHAZADA;
     }
 
+    // Se verifica si el usuario es quien creó la nota.
+    public boolean esAutor(NotaCorreccion nota, String username) {
+        return nota.getUsuario() != null
+                && nota.getUsuario().getUsername() != null
+                && nota.getUsuario().getUsername().equals(username);
+    }
+
+    // Un borrador solo lo puede ver quien lo creó.
+    public boolean puedeVer(NotaCorreccion nota, String username) {
+        return nota.getEstado() != EstadoNota.BORRADOR
+                || esAutor(nota, username);
+    }
+
+    // Notas que puede ver este usuario: todas, menos los borradores de otras personas.
+    public List<NotaCorreccion> findVisibles(String username) {
+        List<NotaCorreccion> visibles = new ArrayList<>();
+
+        for (NotaCorreccion nota : findAll()) {
+            if (puedeVer(nota, username)) {
+                visibles.add(nota);
+            }
+        }
+
+        return visibles;
+    }
+
     @Transactional
     public NotaCorreccion actualizar(Integer id, NotaGeneradorForm form, Usuario usuario) {
         validarFormulario(form);
@@ -140,12 +176,18 @@ public class NotaCorreccionService {
 
         Plantilla plantilla = plantillaService.findById(form.getPlantillaId());
         TeamMember teamMember = teamMemberService.findById(form.getTeamMemberId());
-        // HU 18: un Team Member inactivo solo se acepta si la nota ya lo tenía
+
+        // HU 18: un Team Member inactivo solo se acepta si la nota ya lo tenía.
         boolean cambioMiembro = nota.getTeamMember() == null
                 || !nota.getTeamMember().getIdTeamMember().equals(teamMember.getIdTeamMember());
+
         if (cambioMiembro) {
             exigirTeamMemberActivo(teamMember);
         }
+
+        // Validar evidencia requerida por la plantilla.
+        validarEvidenciaRequerida(plantilla, form, id);
+
         nota.setPlantilla(plantilla);
         nota.setTeamMember(teamMember);
         aplicarFormulario(nota, form);
@@ -183,15 +225,35 @@ public class NotaCorreccionService {
                 "Nota",
                 "Nota #" + id);
     }
-    
-    // HU 18: los Team Members inactivos no se pueden elegir en notas nuevas
+
+    // HU 18: los Team Members inactivos no se pueden elegir en notas nuevas.
     private void exigirTeamMemberActivo(TeamMember teamMember) {
         if (!teamMember.isActivo()) {
             throw new IllegalArgumentException(
                     "El Team Member seleccionado está inactivo.");
         }
     }
-    
+
+    // Si la plantilla exige evidencia, no se puede enviar a revisión sin archivos.
+    private void validarEvidenciaRequerida(
+            Plantilla plantilla,
+            NotaGeneradorForm form,
+            Integer idNota) {
+
+        if (form.isGuardarComoBorrador() || !plantilla.isRequiereEvidencia()) {
+            return;
+        }
+
+        boolean tieneArchivos = idNota != null
+                && !evidenciaService.getEvidencias(idNota).isEmpty();
+
+        if (!tieneArchivos) {
+            throw new IllegalArgumentException(
+                    "Esta plantilla exige evidencia. Guarda la nota como borrador, "
+                    + "adjunta los archivos en el detalle de la nota y luego envíala.");
+        }
+    }
+
     private void validarFormulario(NotaGeneradorForm form) {
         List<String> errores = validarNota(form);
         if (!errores.isEmpty()) {
@@ -207,7 +269,7 @@ public class NotaCorreccionService {
         nota.setEvidenciaObjetiva(normalizarEvidencias(form.getEvidencia()));
         nota.setEstado(form.isGuardarComoBorrador()
                 ? EstadoNota.BORRADOR
-                : EstadoNota.PENDIENTE_REVISION); //Se cambia de acuerdo con los cambios realizados en los estados.
+                : EstadoNota.PENDIENTE_REVISION);
     }
 
     private String construirContenido(
