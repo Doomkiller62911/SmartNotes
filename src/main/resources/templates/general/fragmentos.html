@@ -255,7 +255,7 @@
             </a>
 
             <div class="sn-nav-scroll">
-                <p class="sn-caption">OPERACIÓN</p>
+                <p class="sn-caption" th:text="#{menu.operacion}">OPERACIÓN</p>
 
                 <nav class="sn-nav" aria-label="Módulos de SmartNotes">
 
@@ -274,7 +274,7 @@
                         <path d="M4 5h12M4 9h9M4 13h6M13 20l1-4 6-6 3 3-6 6-4 1Z"/>
                         </svg>
 
-                        <span>Generador de Notas</span>
+                        <span th:text="#{menu.generador}">Generador de Notas</span>
                     </a>
 
                     <a class="sn-link"
@@ -291,7 +291,7 @@
                         <path d="M3 4h18v5H3zM5 9v11h14V9M9 13h6"/>
                         </svg>
 
-                        <span>Catálogo de Plantillas</span>
+                        <span th:text="#{menu.plantillas}">Catálogo de Plantillas</span>
                     </a>
 
                     <a class="sn-link"
@@ -309,7 +309,7 @@
                         <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2"/>
                         </svg>
 
-                        <span>Bitácora de Notas</span>
+                        <span th:text="#{menu.bitacora}">Bitácora de Notas</span>
                     </a>
 
                     <a class="sn-link"
@@ -369,6 +369,14 @@
                 </nav>
             </div>
 
+            <!-- Cambiar idioma -->
+            <div class="d-flex align-items-center justify-content-center gap-2 mt-3 small">
+                <i class="fa-solid fa-language text-secondary" aria-hidden="true"></i>
+                <a href="?lang=es" class="text-decoration-none fw-semibold">ES</a>
+                <span class="text-secondary">|</span>
+                <a href="?lang=en" class="text-decoration-none fw-semibold">EN</a>
+            </div>
+
             <!-- Cerrar sesión -->
             <form class="sn-logout"
                   th:action="@{/logout}"
@@ -385,7 +393,7 @@
                     <path d="M9 4H4v16h5M9 12h12M17 8l4 4-4 4"/>
                     </svg>
 
-                    <span>Cerrar Sesión</span>
+                    <span th:text="#{menu.logout}">Cerrar Sesión</span>
                 </button>
             </form>
 
