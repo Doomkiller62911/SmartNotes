@@ -4,7 +4,7 @@ Proyecto del Grupo 4 de Desarrollo de Aplicaciones.
 
 Sistema web transaccional para la gestión y estandarización de notas de corrección (Universidad Fidélitas, SC-403).
 
-- **Aplicación desplegada:** [pegar URL de Render]
+- **Aplicación desplegada:** https://smartnotes-oxdz.onrender.com
 - **Repositorio:** https://github.com/Doomkiller62911/SmartNotes
 
 > La aplicación está alojada en la capa gratuita de Render, así que la primera carga puede tardar más de un minuto mientras el servicio se activa.
