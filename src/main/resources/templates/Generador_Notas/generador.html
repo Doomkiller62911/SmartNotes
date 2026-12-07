@@ -60,10 +60,9 @@
                   th:object="${form}">
 
                 <div class="row g-4">
-                    
-                    <input type="hidden" name="notaId" th:if="${notaId != null}" th:value="${notaId}"> <!-- campo oculto para no perder el id -->
 
-                    <!-- Datos de la nota -->
+                    <input type="hidden" name="notaId" th:if="${notaId != null}" th:value="${notaId}"> 
+
                     <div class="col-lg-7">
 
                         <div class="mb-3">
@@ -97,7 +96,7 @@
                                 Miembro del equipo
                             </label>
 
-                            <!-- Buscador: filtra la lista de abajo -->
+      
                             <input id="buscarMiembro"
                                    type="search"
                                    class="form-control mb-2"
@@ -106,12 +105,10 @@
 
                             <select id="teamMemberId"
                                     class="form-select"
-                                    size="5"
-                                    th:field="*{teamMemberId}">
+                                    th:field="*{teamMemberId}"
+                                    required>
 
-                                <option value="">
-                                    Selecciona un miembro
-                                </option>
+                                <option value="">Selecciona un empleado</option>
 
                                 <option th:each="miembro : ${miembros}"
                                         th:value="${miembro.idTeamMember}"
@@ -121,8 +118,8 @@
                                         + (miembro.area != null ? miembro.area : '')}"
                                         th:text="${miembro.numeroEmpleado + ' - ' + miembro.nombre
                                         + (miembro.area != null ? ' - ' + miembro.area : '')}">
-                                    Miembro
                                 </option>
+
                             </select>
 
                             <div id="sinResultadosMiembro" class="form-text text-danger d-none">
@@ -171,7 +168,7 @@
 
                         </div>
 
-                        <!-- Nuevo campo para la variable [EQUIPO] -->
+
                         <div class="mb-3">
                             <label for="equipo" class="form-label">
                                 Código o nombre del equipo
@@ -274,7 +271,7 @@
                         </div>
                     </div>
 
-                    <!-- Vista previa -->
+
                     <div class="col-lg-5">
 
                         <h2 class="h5 mb-3">Vista previa</h2>
@@ -292,48 +289,72 @@
             </form>
         </main>
 
-        <!-- Filtro de la lista de miembros del equipo -->
+
         <script>
             (function () {
-                var buscador = document.getElementById('buscarMiembro');
-                var lista = document.getElementById('teamMemberId');
-                var aviso = document.getElementById('sinResultadosMiembro');
+                const buscador = document.getElementById('buscarMiembro');
+                const lista = document.getElementById('teamMemberId');
+                const aviso = document.getElementById('sinResultadosMiembro');
 
-                if (!buscador || !lista) {
+                if (!buscador || !lista)
                     return;
-                }
 
-                // Quita tildes y pasa a minúsculas para comparar
+
+                const opcionesOriginales = Array.from(lista.options).map(opcion => ({
+                        value: opcion.value,
+                        texto: opcion.textContent,
+                        busqueda: opcion.dataset.busqueda || ''
+                    }));
+
                 function limpiar(texto) {
                     return texto.toLowerCase()
                             .normalize('NFD')
                             .replace(/[\u0300-\u036f]/g, '');
                 }
 
-                buscador.addEventListener('input', function () {
-                    var texto = limpiar(buscador.value.trim());
-                    var coincidencias = 0;
+                function filtrarMiembros() {
+                    const texto = limpiar(buscador.value.trim());
+                    const seleccionado = lista.value;
 
-                    for (var i = 0; i < lista.options.length; i++) {
-                        var opcion = lista.options[i];
+                    lista.innerHTML = '';
 
-                        // La opción "Selecciona un miembro" siempre se queda
-                        if (opcion.value === '') {
-                            continue;
-                        }
 
-                        var datos = limpiar(opcion.getAttribute('data-busqueda') || '');
-                        var coincide = datos.indexOf(texto) !== -1;
+                    const inicial = document.createElement('option');
+                    inicial.value = '';
+                    inicial.textContent = 'Selecciona un empleado';
+                    lista.appendChild(inicial);
 
-                        opcion.hidden = !coincide;
+                    let coincidencias = 0;
 
-                        if (coincide) {
+                    opcionesOriginales.forEach(opcion => {
+                        if (opcion.value === '')
+                            return;
+
+                        if (limpiar(opcion.busqueda).includes(texto)) {
+                            const nuevaOpcion = document.createElement('option');
+                            nuevaOpcion.value = opcion.value;
+                            nuevaOpcion.textContent = opcion.texto;
+                            lista.appendChild(nuevaOpcion);
                             coincidencias++;
+
+                            if (opcion.value === seleccionado) {
+                                nuevaOpcion.selected = true;
+                            }
                         }
-                    }
+                    });
 
                     aviso.classList.toggle('d-none', coincidencias > 0);
+                }
+
+                buscador.addEventListener('input', filtrarMiembros);
+
+                lista.addEventListener('change', function () {
+                    if (lista.value !== '') {
+                        buscador.value = '';
+                        filtrarMiembros();
+                    }
                 });
+
             })();
         </script>
 

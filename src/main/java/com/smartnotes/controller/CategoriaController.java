@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-// Administración de categorías de corrección (HU 16). Solo ADMIN (ver SecurityConfig)
 @Controller
 @RequestMapping("/categorias")
 public class CategoriaController {
@@ -38,7 +37,6 @@ public class CategoriaController {
         this.messageSource = messageSource;
     }
 
-    // Datos del usuario para el encabezado de la página
     @ModelAttribute
     public void prepararUsuarioCabecera(Principal principal, Model model) {
         if (principal == null) {

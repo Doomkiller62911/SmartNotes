@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestParam;
 
-// Pantalla de métricas (HU 12). Solo ADMIN y RELEASE (ver SecurityConfig)
+
 @Controller
 public class MetricasController {
 
@@ -35,7 +35,7 @@ public class MetricasController {
         this.messageSource = messageSource;
     }
 
-    // Datos del usuario para el encabezado de la página
+
     @ModelAttribute
     public void prepararUsuarioCabecera(Principal principal, Model model) {
         if (principal == null) {
@@ -64,7 +64,7 @@ public class MetricasController {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
             model.addAttribute("error", messageSource.getMessage(
                     "metricas.error.fechas", null, LocaleContextHolder.getLocale()));
-            // Se muestra sin filtro de fechas para no dejar la pantalla vacía
+
             desde = null;
             hasta = null;
         }

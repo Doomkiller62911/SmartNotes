@@ -26,8 +26,7 @@ public class SecurityConfig {
     public static final String[] ADMIN_OR_RELEASE_URLS = {
          "/revision/**"
     };
-    
-    // Metricas (HU 12): Release, Admin y Supervisor
+
     public static final String[] METRICAS_URLS = {
         "/metricas/**"
     };

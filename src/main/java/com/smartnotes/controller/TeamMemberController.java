@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-// Administración de Team Members (HU 18). Solo ADMIN (ver SecurityConfig)
 @Controller
 @RequestMapping("/teammembers")
 public class TeamMemberController {
@@ -38,7 +37,6 @@ public class TeamMemberController {
         this.messageSource = messageSource;
     }
 
-    // Datos del usuario para el encabezado de la página
     @ModelAttribute
     public void prepararUsuarioCabecera(Principal principal, Model model) {
         if (principal == null) {

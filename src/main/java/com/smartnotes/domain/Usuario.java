@@ -22,7 +22,7 @@ public class Usuario implements Serializable {
     @Column(name = "id_usuario")
     private Integer idUsuario;
 
-    // Cada usuario tiene un único perfil (rol)
+
     @ManyToOne
     @JoinColumn(name = "id_rol", nullable = false)
     private Rol rol;
@@ -63,7 +63,6 @@ public class Usuario implements Serializable {
     @Column(nullable = false)
     private boolean activo = true;
 
-    // Las fechas las genera la base de datos (DEFAULT CURRENT_TIMESTAMP)
     @Column(name = "fecha_creacion", insertable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 

@@ -205,7 +205,7 @@ public class PlantillaController {
         return "formularioplantilla";
     }
 
-    // Lista de versiones de una plantilla.
+
     @GetMapping("/plantillas/{id}/versiones")
     public String mostrarVersiones(
             @PathVariable Integer id,
@@ -231,7 +231,7 @@ public class PlantillaController {
         return "versionesplantilla";
     }
 
-    // Contenido de una versión anterior.
+
     @GetMapping("/plantillas/{id}/versiones/{numero}")
     public String mostrarVersion(
             @PathVariable Integer id,
@@ -261,7 +261,7 @@ public class PlantillaController {
         return "versionplantilla";
     }
     
-    // Comparación entre dos versiones de una plantilla.
+
     @GetMapping("/plantillas/{id}/versiones/comparar")
     public String compararVersiones(
             @PathVariable Integer id,
@@ -272,7 +272,7 @@ public class PlantillaController {
 
         exigirAdministrador(autenticacion);
 
-        // La versión más vieja siempre va como "anterior".
+
         int menor = Math.min(a, b);
         int mayor = Math.max(a, b);
 

@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// CRUD de categorías de corrección (HU 16)
+
 @Service
 @RequiredArgsConstructor
 public class CategoriaService {
@@ -45,7 +45,6 @@ public class CategoriaService {
         return formulario;
     }
 
-    // Crea o edita. Lanza IllegalArgumentException si el nombre ya existe
     @Transactional
     public void guardar(CategoriaFormulario formulario) {
         String nombre = formulario.getNombre().trim();
@@ -74,7 +73,6 @@ public class CategoriaService {
         categoria.setActivo(formulario.isActivo());
         categoriaRepository.save(categoria);
 
-        // Bitácora de actividad (HU 13)
         actividadService.registrarActividad(accion, "Categoria",
                 "Categoría: " + categoria.getNombre());
     }
@@ -85,7 +83,7 @@ public class CategoriaService {
         categoria.setActivo(activo);
         categoriaRepository.save(categoria);
 
-        // Bitácora de actividad (HU 13)
+  
         actividadService.registrarActividad(
                 activo ? "ACTIVAR" : "DESACTIVAR",
                 "Categoria",

@@ -10,7 +10,6 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Integer> {
 
     public List<Categoria> findByActivoTrue();
 
-    // Para validar que el nombre no se repita (HU 16)
     boolean existsByNombreIgnoreCase(String nombre);
 
     boolean existsByNombreIgnoreCaseAndIdCategoriaNot(String nombre, Integer idCategoria);

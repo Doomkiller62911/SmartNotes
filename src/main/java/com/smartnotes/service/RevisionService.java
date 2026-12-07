@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Lógica de la revisión que hace Release (HU 11)
+
 @Service
 @RequiredArgsConstructor
 public class RevisionService {
@@ -26,7 +26,7 @@ public class RevisionService {
                 .findByEstadoOrderByFechaCreacionAsc(EstadoNota.PENDIENTE_REVISION);
     }
 
-    // Lanza IllegalArgumentException si la nota no existe
+
     @Transactional(readOnly = true)
     public NotaCorreccion buscar(Integer idNota) {
         return notaCorreccionRepository.findById(idNota)
@@ -34,7 +34,7 @@ public class RevisionService {
                         "Nota no encontrada: " + idNota));
     }
 
-    // Lanza IllegalStateException si la nota ya no está pendiente
+
     @Transactional
     public void aprobar(Integer idNota, Usuario revisor) {
         NotaCorreccion nota = exigirPendiente(idNota);
@@ -48,7 +48,7 @@ public class RevisionService {
         notaHistorialService.registrar(nota, EstadoNota.PENDIENTE_REVISION,
                 EstadoNota.APROBADA, revisor, "Nota aprobada por Release");
 
-        // Bitácora de actividad
+
         actividadService.registrarActividad(
                 "APROBAR",
                 "Nota",
@@ -58,7 +58,7 @@ public class RevisionService {
         
     }
 
-    // El motivo es obligatorio (HU 11). Lanza IllegalStateException si ya no está pendiente
+
     @Transactional
     public void rechazar(Integer idNota, String motivo, Usuario revisor) {
         if (motivo == null || motivo.isBlank()) {
@@ -76,7 +76,7 @@ public class RevisionService {
         notaHistorialService.registrar(nota, EstadoNota.PENDIENTE_REVISION,
                 EstadoNota.RECHAZADA, revisor, "Rechazada. Motivo: " + motivoLimpio);
 
-        // Bitácora de actividad
+
         actividadService.registrarActividad(
                 "RECHAZAR",
                 "Nota",

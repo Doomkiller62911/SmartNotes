@@ -23,7 +23,7 @@
             <div class="alert alert-danger" role="alert"
                  th:if="${error}" th:text="${error}"></div>
 
-            <!-- Datos de la nota -->
+         
             <section class="sn-panel mb-4">
                 <div class="row g-4">
 
@@ -67,7 +67,7 @@
                 </div>
             </section>
 
-            <!-- Contenido -->
+     
             <section class="sn-panel mb-4">
                 <h2 class="h5 mb-3" th:text="#{revision.contenido}">Contenido generado</h2>
                 <div style="white-space: pre-wrap; overflow-wrap: anywhere;"
@@ -94,7 +94,7 @@
                 </div>
             </section>
 
-            <!-- Si ya fue revisada, se muestra el resultado -->
+        
             <section class="sn-panel mb-4"
                      th:if="${nota.revisor != null}">
                 <h2 class="h5 mb-3" th:text="#{revision.resultado}">Resultado de la revisión</h2>
@@ -113,10 +113,10 @@
                 </p>
             </section>
 
-            <!-- Historial de la nota (HU 20) -->
+
             <div th:replace="~{general/historial :: linea(${historial})}"></div>
 
-            <!-- Acciones: solo si la nota está pendiente -->
+       
             <section class="sn-panel"
                      th:if="${nota.estado.name() == 'PENDIENTE_REVISION'}">
 

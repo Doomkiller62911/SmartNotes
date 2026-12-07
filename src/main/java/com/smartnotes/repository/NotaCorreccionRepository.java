@@ -12,7 +12,6 @@ public interface NotaCorreccionRepository extends JpaRepository<NotaCorreccion, 
 
     List<NotaCorreccion> findAllByOrderByFechaCreacionDesc();
 
-    // Notas por estado, de la mas antigua a la mas reciente (la usa  solo el perfil de Release)
     List<NotaCorreccion> findByEstadoOrderByFechaCreacionAsc(EstadoNota estado);
     
     List<NotaCorreccion> findByFechaCreacionGreaterThanEqualAndFechaCreacionLessThan(

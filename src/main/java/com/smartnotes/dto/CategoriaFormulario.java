@@ -5,7 +5,6 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-// Datos del formulario de categorías (HU 16)
 @Getter
 @Setter
 public class CategoriaFormulario {

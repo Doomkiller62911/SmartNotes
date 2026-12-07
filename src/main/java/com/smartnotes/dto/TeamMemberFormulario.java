@@ -5,7 +5,6 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-// Datos del formulario de Team Members (HU 18)
 @Getter
 @Setter
 public class TeamMemberFormulario {

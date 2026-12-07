@@ -3,6 +3,7 @@
 
     <head th:fragment="head">
         <title>SmartNotes</title>
+        <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
 
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,7 +54,7 @@
 
     <body>
 
-        <!-- Menú lateral -->
+
         <aside th:fragment="header"
                class="sn-sidebar d-print-none"
                aria-label="Navegación principal">
@@ -231,7 +232,7 @@
                 }
             </style>
 
-            <!-- Logo: regresar a Inicio -->
+
             <a class="sn-brand"
                th:href="@{/}"
                aria-label="SmartNotes: volver a Inicio">
@@ -406,7 +407,7 @@
                 </nav>
             </div>
 
-            <!-- Cambiar idioma -->
+
             <div class="d-flex align-items-center justify-content-center gap-2 mt-3 small">
                 <i class="fa-solid fa-language text-secondary" aria-hidden="true"></i>
                 <a href="?lang=es" class="text-decoration-none fw-semibold">ES</a>
@@ -414,7 +415,7 @@
                 <a href="?lang=en" class="text-decoration-none fw-semibold">EN</a>
             </div>
 
-            <!-- Cerrar sesión -->
+
             <form class="sn-logout"
                   th:action="@{/logout}"
                   method="post">
@@ -434,7 +435,7 @@
                 </button>
             </form>
 
-            <!-- Resaltar la opción actual -->
+
             <script>
                 (function () {
                     const menu = document.currentScript.closest(".sn-sidebar");
@@ -471,7 +472,7 @@
 
         </aside>
 
-        <!-- Identificación del usuario como en el prototipo -->
+
         <div th:fragment="usuarioActual"
              th:if="${nombreUsuarioSesion != null}"
              class="d-flex justify-content-end align-items-center gap-3 mb-4">
@@ -504,7 +505,7 @@
             </span>
         </div>
 
-        <!-- Pie de página -->
+
         <footer th:fragment="footer"
                 class="p-2 mt-5 bg-light text-muted d-print-none">
 

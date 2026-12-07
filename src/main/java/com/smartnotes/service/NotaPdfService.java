@@ -26,7 +26,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Genera el PDF real de una nota de corrección (HU 8)
+
 @Service
 @RequiredArgsConstructor
 public class NotaPdfService {
@@ -48,7 +48,7 @@ public class NotaPdfService {
     public byte[] generar(Integer idNota) {
         NotaCorreccion nota = notaCorreccionService.findById(idNota);
 
-        // HU 8: solo se exporta una nota completa y finalizada, no un borrador
+
         if (nota.getEstado() == EstadoNota.BORRADOR) {
             throw new UnsupportedOperationException(
                     "Un borrador no se puede exportar. Envía la nota a revisión primero.");
@@ -63,12 +63,11 @@ public class NotaPdfService {
             PdfWriter.getInstance(documento, salida);
             documento.open();
 
-            // Encabezado
             documento.add(new Paragraph("SmartNotes - Nota de corrección #" + nota.getIdNota(), TITULO));
             documento.add(new Paragraph("Generado el " + LocalDateTime.now().format(FECHA_HORA), SUBTITULO));
             documento.add(espacio());
 
-            // Datos generales
+
             documento.add(new Paragraph("Datos generales", SECCION));
             PdfPTable datos = tabla();
             fila(datos, "Estado", textoEstado(nota));
@@ -80,7 +79,7 @@ public class NotaPdfService {
             documento.add(datos);
             documento.add(espacio());
 
-            // Team Member
+
             documento.add(new Paragraph("Team Member", SECCION));
             TeamMember miembro = nota.getTeamMember();
             PdfPTable tm = tabla();
@@ -91,13 +90,13 @@ public class NotaPdfService {
             documento.add(tm);
             documento.add(espacio());
 
-            // Contenido
+
             bloque(documento, "Descripción del error", nota.getDescripcionError());
             bloque(documento, "Corrección realizada", nota.getCorreccionRealizada());
             bloque(documento, "Evidencia objetiva", nota.getEvidenciaObjetiva());
             bloque(documento, "Texto de la nota", nota.getContenidoGenerado());
 
-            // Archivos adjuntos (solo se listan los nombres)
+
             documento.add(new Paragraph("Archivos de evidencia", SECCION));
             if (evidencias.isEmpty()) {
                 documento.add(new Paragraph("No hay archivos adjuntos.", TEXTO));
@@ -111,7 +110,6 @@ public class NotaPdfService {
             }
             documento.add(espacio());
 
-            // Responsable y revisión
             documento.add(new Paragraph("Elaboración y revisión", SECCION));
             PdfPTable resp = tabla();
             fila(resp, "Elaborada por", nombreUsuario(nota.getUsuario()));
@@ -129,14 +127,14 @@ public class NotaPdfService {
             throw new IllegalStateException("No fue posible generar el PDF de la nota.", e);
         }
 
-        // Bitácora de actividad (HU 13)
+
         actividadService.registrarActividad("EXPORTAR", "NotaCorreccion",
                 "Exportó a PDF la nota #" + nota.getIdNota());
 
         return salida.toByteArray();
     }
 
-    // ---------- Ayudas ----------
+
 
     private PdfPTable tabla() {
         PdfPTable t = new PdfPTable(new float[]{1.2f, 3f});

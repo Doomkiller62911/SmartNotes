@@ -23,7 +23,6 @@ public class FirebaseStorageService {
 
     private final Storage storage;
 
-    // Sube el archivo y devuelve su ruta dentro del bucket.
     public String subirArchivo(MultipartFile archivo, String carpeta) throws IOException {
         String nombreOriginal = archivo.getOriginalFilename();
         String extension = "";
@@ -47,7 +46,6 @@ public class FirebaseStorageService {
         return ruta;
     }
 
-    // Genera una dirección temporal para ver el archivo.
     public String obtenerUrl(String ruta) {
         BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, ruta)).build();
         return storage.signUrl(blobInfo, 1, TimeUnit.DAYS).toString();

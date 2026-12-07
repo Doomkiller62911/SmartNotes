@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Métricas de las notas de corrección (HU 12)
+
 @Service
 @RequiredArgsConstructor
 public class MetricasService {
@@ -22,7 +22,7 @@ public class MetricasService {
 
     private final NotaCorreccionRepository notaCorreccionRepository;
 
-    // Conteos de un grupo de notas
+
     public static class Conteo {
 
         private int total;
@@ -47,7 +47,7 @@ public class MetricasService {
         public int getPendientes() { return pendientes; }
         public int getBorradores() { return borradores; }
 
-        // Porcentaje entero respecto al total
+
         public int getPorcentajeAprobadas() { return porcentaje(aprobadas); }
         public int getPorcentajeRechazadas() { return porcentaje(rechazadas); }
         public int getPorcentajePendientes() { return porcentaje(pendientes); }
@@ -57,7 +57,7 @@ public class MetricasService {
         }
     }
 
-    // Resultado completo: totales + desglose por categoría
+
     public static class Resultado {
 
         private final Conteo totales = new Conteo();
@@ -72,7 +72,7 @@ public class MetricasService {
         public boolean isSinDatos() { return totales.getTotal() == 0; }
     }
 
-    // Todos los filtros son opcionales (null = sin filtro)
+
     @Transactional(readOnly = true)
     public Resultado calcular(LocalDate desde, LocalDate hasta, Integer idCategoria) {
         LocalDateTime inicio = (desde != null ? desde : LocalDate.of(2000, 1, 1)).atStartOfDay();
@@ -99,7 +99,6 @@ public class MetricasService {
                     .computeIfAbsent(categoria, k -> new Conteo())
                     .sumar(n.getEstado());
 
-            // Por usuario que registro la nota y por su perfil (HU 12)
             if (n.getUsuario() != null) {
                 String usuario = n.getUsuario().getNombre() + " "
                         + n.getUsuario().getApellidoPaterno();

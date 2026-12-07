@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-// Recuperación de contraseña por correo
+
 @Controller
 public class RecuperacionController {
     
@@ -30,13 +30,13 @@ public class RecuperacionController {
         this.messageSource = messageSource;
     }
     
-    //Se pide la recuperación.
+
      @GetMapping("/recuperar")
     public String formulario() {
         return "recuperacion/solicitar";
     }
     
-    // Enlace de recuperación al correo registrado.
+
     @PostMapping("/recuperar")
     public String solicitar(@RequestParam String usuarioOCorreo,
             HttpServletRequest request,
@@ -70,7 +70,7 @@ public class RecuperacionController {
         return "recuperacion/restablecer";
     }
 
-    // Guarda la nueva contraseña.
+
     @PostMapping("/restablecer")
     public String guardar(@RequestParam String token,
             @RequestParam String password,

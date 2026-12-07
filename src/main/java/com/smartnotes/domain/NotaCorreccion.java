@@ -20,12 +20,10 @@ public class NotaCorreccion implements Serializable {
     @Column(name = "id_nota")
     private Integer idNota;
 
-    // Usuario que registra la nota
     @ManyToOne
     @JoinColumn(name = "id_usuario", nullable = false)
     private Usuario usuario;
 
-    // Team Member que cometió el error
     @ManyToOne
     @JoinColumn(name = "id_team_member", nullable = false)
     private TeamMember teamMember;
@@ -66,7 +64,7 @@ public class NotaCorreccion implements Serializable {
     @Column(name = "fecha_modificacion", insertable = false, updatable = false)
     private LocalDateTime fechaModificacion;
     
-     // Datos de la revision de Release (HU 11)
+
     @Column(name = "motivo_rechazo", columnDefinition = "TEXT")
     private String motivoRechazo;
 

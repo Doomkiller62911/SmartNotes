@@ -13,7 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Recuperación de contraseña
+
 @Service
 @RequiredArgsConstructor
 public class RecuperacionService {
@@ -23,7 +23,7 @@ public class RecuperacionService {
     private final CorreoService correoService;
     private final PasswordEncoder passwordEncoder;
 
-    // Genera un enlace temporal 
+
     @Transactional
     public void solicitar(String usuarioOCorreo, String urlBase) throws MessagingException {
         Optional<Usuario> usuarioOpt = usuarioRepository.findByUsername(usuarioOCorreo);
@@ -31,7 +31,7 @@ public class RecuperacionService {
             usuarioOpt = usuarioRepository.findByCorreo(usuarioOCorreo);
         }
 
-        // Si no existe o está inactivo no se muestra
+
         if (usuarioOpt.isEmpty() || !usuarioOpt.get().isActivo()) {
             return;
         }
@@ -54,8 +54,7 @@ public class RecuperacionService {
                 "Recuperación de contraseña - SmartNotes", contenido);
     }
     
-    
-    // Revisa que el enlace exista, no se haya usado y no haya vencido
+
     @Transactional(readOnly = true)
     public boolean tokenValido(String codigo) {
         Optional<TokenRecuperacion> tokenOpt = tokenRepository.findByToken(codigo);
@@ -67,7 +66,7 @@ public class RecuperacionService {
                 && token.getFechaExpiracion().isAfter(LocalDateTime.now());
     }
 
-    // Se cambia la contraseña del usuario con el enlace recibido
+
     @Transactional
     public void restablecer(String codigo, String password, String confirmacion) {
         if (!tokenValido(codigo)) {
@@ -85,7 +84,7 @@ public class RecuperacionService {
         usuario.setPassword(passwordEncoder.encode(password));
         usuarioRepository.save(usuario);
 
-        // El enlace queda usado y no se puede usar de nuevo
+
         token.setUsado(true);
         tokenRepository.save(token);
     }

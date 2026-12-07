@@ -62,7 +62,6 @@ public class EvidenciaService {
             guardados++;
         }
 
-        // Bitácora de actividad: una sola entrada por subida
         if (guardados > 0) {
             actividadService.registrarActividad(
                     "SUBIR",
@@ -84,7 +83,6 @@ public class EvidenciaService {
         firebaseStorageService.eliminarArchivo(evidencia.getUbicacionArchivo());
         evidenciaRepository.delete(evidencia);
 
-        // Bitácora de actividad
         actividadService.registrarActividad(
                 "ELIMINAR",
                 "Evidencia",

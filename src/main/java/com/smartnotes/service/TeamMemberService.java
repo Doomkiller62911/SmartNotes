@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// CRUD de Team Members (HU 18)
+
 @Service
 @RequiredArgsConstructor
 public class TeamMemberService {
@@ -21,7 +21,7 @@ public class TeamMemberService {
         return teamMemberRepository.findAll();
     }
 
-    // Solo los activos: son los que se pueden elegir en una nota nueva
+
     @Transactional(readOnly = true)
     public List<TeamMember> findAllActive() {
         return teamMemberRepository.findByActivoTrue();
@@ -48,7 +48,7 @@ public class TeamMemberService {
         return formulario;
     }
 
-    // Crea o edita. Lanza IllegalArgumentException si el número de empleado ya existe
+
     @Transactional
     public void guardar(TeamMemberFormulario formulario) {
         String numero = formulario.getNumeroEmpleado().trim();
@@ -76,7 +76,7 @@ public class TeamMemberService {
         miembro.setActivo(formulario.isActivo());
         teamMemberRepository.save(miembro);
 
-        // Bitácora de actividad (HU 13)
+
         actividadService.registrarActividad(accion, "TeamMember",
                 "Team Member: " + miembro.getNumeroEmpleado() + " - " + miembro.getNombre());
     }
@@ -87,7 +87,6 @@ public class TeamMemberService {
         miembro.setActivo(activo);
         teamMemberRepository.save(miembro);
 
-        // Bitácora de actividad (HU 13)
         actividadService.registrarActividad(
                 activo ? "ACTIVAR" : "DESACTIVAR",
                 "TeamMember",

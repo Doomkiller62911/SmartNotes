@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-// Pantallas de revisión para el perfil Release (HU 11)
+
 @Controller
 @RequestMapping("/revision")
 public class RevisionController {
@@ -42,7 +42,7 @@ public class RevisionController {
         this.messageSource = messageSource;
     }
 
-    // Datos del usuario que aparecen en la cabecera.
+
     @ModelAttribute
     public void prepararUsuarioCabecera(Principal principal, Model model) {
         if (principal == null) {
@@ -57,7 +57,7 @@ public class RevisionController {
                 });
     }
 
-    // Lista de notas pendientes de revisión.
+
     @GetMapping({"", "/pendientes"})
     public String pendientes(Authentication autenticacion, Model model) {
         exigirRevisor(autenticacion);
@@ -69,7 +69,6 @@ public class RevisionController {
         return "revision/listado";
     }
 
-    // Detalle de una nota para aprobarla o rechazarla.
     @GetMapping("/{id}")
     public String detalle(
             @PathVariable Integer id,
@@ -81,7 +80,7 @@ public class RevisionController {
 
         try {
             model.addAttribute("nota", revisionService.buscar(id));
-            // Historial de la nota (HU 20): Release ve los rechazos anteriores
+
             model.addAttribute("historial", notaHistorialService.listarPorNota(id));
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", mensaje("revision.error.noEncontrada"));
@@ -118,7 +117,7 @@ public class RevisionController {
 
         exigirRevisor(autenticacion);
 
-        // El motivo es obligatorio: si falta, se vuelve al detalle
+
         if (motivo == null || motivo.isBlank()) {
             redirectAttributes.addFlashAttribute("error", mensaje("revision.error.motivo"));
             return "redirect:/revision/" + id;
@@ -140,7 +139,7 @@ public class RevisionController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
-    // Solo Release y Administrador pueden revisar notas
+
     private void exigirRevisor(Authentication autenticacion) {
         boolean permitido = autenticacion != null
                 && autenticacion.isAuthenticated()

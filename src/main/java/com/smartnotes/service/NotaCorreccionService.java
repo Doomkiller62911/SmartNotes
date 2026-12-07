@@ -95,10 +95,8 @@ public class NotaCorreccionService {
         Plantilla plantilla = plantillaService.findById(form.getPlantillaId());
         TeamMember teamMember = teamMemberService.findById(form.getTeamMemberId());
 
-        // HU 18: no permitir seleccionar Team Members inactivos.
         exigirTeamMemberActivo(teamMember);
 
-        // Si la plantilla exige evidencia, validar antes de enviar a revisión.
         validarEvidenciaRequerida(plantilla, form, null);
 
         NotaCorreccion nota = new NotaCorreccion();
@@ -131,20 +129,17 @@ public class NotaCorreccionService {
                 || nota.getEstado() == EstadoNota.RECHAZADA;
     }
 
-    // Se verifica si el usuario es quien creó la nota.
     public boolean esAutor(NotaCorreccion nota, String username) {
         return nota.getUsuario() != null
                 && nota.getUsuario().getUsername() != null
                 && nota.getUsuario().getUsername().equals(username);
     }
 
-    // Un borrador solo lo puede ver quien lo creó.
     public boolean puedeVer(NotaCorreccion nota, String username) {
         return nota.getEstado() != EstadoNota.BORRADOR
                 || esAutor(nota, username);
     }
 
-    // Notas que puede ver este usuario: todas, menos los borradores de otras personas.
     public List<NotaCorreccion> findVisibles(String username) {
         List<NotaCorreccion> visibles = new ArrayList<>();
 
@@ -177,7 +172,7 @@ public class NotaCorreccionService {
         Plantilla plantilla = plantillaService.findById(form.getPlantillaId());
         TeamMember teamMember = teamMemberService.findById(form.getTeamMemberId());
 
-        // HU 18: un Team Member inactivo solo se acepta si la nota ya lo tenía.
+     
         boolean cambioMiembro = nota.getTeamMember() == null
                 || !nota.getTeamMember().getIdTeamMember().equals(teamMember.getIdTeamMember());
 
@@ -185,7 +180,7 @@ public class NotaCorreccionService {
             exigirTeamMemberActivo(teamMember);
         }
 
-        // Validar evidencia requerida por la plantilla.
+
         validarEvidenciaRequerida(plantilla, form, id);
 
         nota.setPlantilla(plantilla);
@@ -226,7 +221,7 @@ public class NotaCorreccionService {
                 "Nota #" + id);
     }
 
-    // HU 18: los Team Members inactivos no se pueden elegir en notas nuevas.
+
     private void exigirTeamMemberActivo(TeamMember teamMember) {
         if (!teamMember.isActivo()) {
             throw new IllegalArgumentException(
@@ -234,7 +229,7 @@ public class NotaCorreccionService {
         }
     }
 
-    // Si la plantilla exige evidencia, no se puede enviar a revisión sin archivos.
+
     private void validarEvidenciaRequerida(
             Plantilla plantilla,
             NotaGeneradorForm form,

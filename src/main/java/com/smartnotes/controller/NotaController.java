@@ -56,7 +56,7 @@ public class NotaController {
         this.evidenciaService = evidenciaService;
     }
 
-    // Datos del usuario que aparecen en la cabecera.
+
     @ModelAttribute
     public void prepararUsuarioCabecera(
             Principal principal,
@@ -87,7 +87,7 @@ public class NotaController {
                 });
     }
 
-    // Solo quien creó la nota puede modificarla.
+
     private void exigirAutor(NotaCorreccion nota, Principal principal) {
         if (principal == null
                 || !notaCorreccionService.esAutor(nota, principal.getName())) {
@@ -99,7 +99,7 @@ public class NotaController {
         }
     }
 
-    // Un borrador solo lo puede ver quien lo creó.
+
     private void exigirVisible(NotaCorreccion nota, Principal principal) {
         if (principal == null
                 || !notaCorreccionService.puedeVer(nota, principal.getName())) {
@@ -111,7 +111,7 @@ public class NotaController {
         }
     }
 
-    // Datos necesarios para mostrar el formulario.
+
     private void cargarDatosFormulario(Model model) {
         model.addAttribute(
                 "plantillas",
@@ -124,7 +124,7 @@ public class NotaController {
         );
     }
 
-    // Abrir el generador.
+
     @GetMapping({"", "/generador"})
     public String mostrarGenerador(
             @RequestParam(required = false) Integer plantillaId,
@@ -175,7 +175,7 @@ public class NotaController {
         return "Generador_Notas/generador";
     }
 
-    // Generar vista previa.
+
     @PostMapping("/generador/preview")
     public String preview(
             @Valid @ModelAttribute("form") NotaGeneradorForm form,
@@ -202,7 +202,7 @@ public class NotaController {
         return "Generador_Notas/generador";
     }
 
-    // Cuando se edita una nota: guarda su id y la nota, para el aviso de rechazo
+ 
     private void cargarNotaEnEdicion(Model model, Integer notaId) {
         if (notaId != null) {
             model.addAttribute("notaId", notaId);
@@ -210,7 +210,7 @@ public class NotaController {
         }
     }
 
-    // Guardar una nota nueva con el usuario de la sesión.
+
     @PostMapping("/generador/guardar")
     public String guardar(
             @Valid @ModelAttribute("form") NotaGeneradorForm form,
@@ -247,7 +247,7 @@ public class NotaController {
         }
     }
 
-    // Listar las notas que puede ver el usuario: los borradores solo los ve su autor.
+
     @GetMapping("/notas")
     public String listarNotas(
             Model model,
@@ -261,7 +261,7 @@ public class NotaController {
         return "Generador_Notas/lista";
     }
 
-    // Consultar una nota.
+
     @GetMapping("/notas/{id}")
     public String detalleNota(
             @PathVariable Integer id,
@@ -289,7 +289,7 @@ public class NotaController {
         return "Generador_Notas/detalle";
     }
 
-    // Subir archivos de evidencia a una nota.
+
     @PostMapping("/notas/{id}/evidencias")
     public String subirEvidencias(
             @PathVariable Integer id,
@@ -316,7 +316,7 @@ public class NotaController {
         return "redirect:/Generador_Notas/notas/" + id;
     }
 
-    // Eliminar un archivo de evidencia de una nota.
+
     @PostMapping("/notas/{id}/evidencias/{idEvidencia}/eliminar")
     public String eliminarEvidencia(
             @PathVariable Integer id,
@@ -343,7 +343,7 @@ public class NotaController {
         return "redirect:/Generador_Notas/notas/" + id;
     }
 
-    // Abrir una nota para editarla.
+
     @GetMapping("/notas/{id}/editar")
     public String editarNota(
             @PathVariable Integer id,
@@ -390,7 +390,7 @@ public class NotaController {
         return "Generador_Notas/generador";
     }
 
-    // Guardar cambios de una nota.
+
     @PostMapping("/notas/{id}/editar")
     public String actualizarNota(
             @PathVariable Integer id,
@@ -430,7 +430,7 @@ public class NotaController {
         }
     }
 
-    // Eliminar una nota.
+
     @PostMapping("/notas/{id}/eliminar")
     public String eliminarNota(
             @PathVariable Integer id,

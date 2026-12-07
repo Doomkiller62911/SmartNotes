@@ -30,14 +30,14 @@ public class PlantillaVersionService {
                 .findByPlantillaIdPlantillaOrderByNumeroVersionDesc(idPlantilla);
     }
 
-    // Dice si la plantilla ya tiene al menos una versión guardada.
+
     public boolean tieneVersiones(Integer idPlantilla) {
         return versionRepository
                 .findTopByPlantillaIdPlantillaOrderByNumeroVersionDesc(idPlantilla)
                 .isPresent();
     }
 
-    // Busca una versión por su número.
+
     public PlantillaVersion buscar(Integer idPlantilla, Integer numeroVersion) {
         Optional<PlantillaVersion> version = versionRepository
                 .findByPlantillaIdPlantillaAndNumeroVersion(idPlantilla, numeroVersion);
@@ -49,7 +49,7 @@ public class PlantillaVersionService {
         return version.get();
     }
 
-    // Compara dos versiones campo por campo.
+
     public List<CambioVersion> comparar(
             PlantillaVersion anterior,
             PlantillaVersion nueva) {
@@ -88,7 +88,6 @@ public class PlantillaVersionService {
         return cambios;
     }
 
-    // Arma una fila de la comparación: dice si el valor cambió o no.
     private CambioVersion crearCambio(
             String campo,
             String anterior,
@@ -105,7 +104,7 @@ public class PlantillaVersionService {
         );
     }
 
-    // Guarda una copia de cómo está la plantilla en este momento.
+
     @Transactional
     public PlantillaVersion guardarVersion(Plantilla plantilla, Usuario usuario) {
         int numero = 1;
@@ -152,7 +151,7 @@ public class PlantillaVersionService {
         return String.join(", ", nombres);
     }
 
-    // Las variables de la plantilla, una por línea.
+
     private String textoVariables(Plantilla plantilla) {
         StringBuilder texto = new StringBuilder();
 

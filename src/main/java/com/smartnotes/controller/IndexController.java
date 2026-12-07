@@ -15,7 +15,7 @@ public class IndexController {
 
     @GetMapping("/")
     public String index(Principal principal, Model model) {
-        // Datos del usuario que inició sesión para mostrar su nombre y perfil
+
         var usuario = usuarioService.getUsuarioPorUsername(principal.getName());
         model.addAttribute("usuario", usuario.orElse(null));
         return "index";

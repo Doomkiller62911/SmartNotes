@@ -21,7 +21,6 @@
             <div class="alert alert-danger" role="alert"
                  th:if="${error}" th:text="${error}"></div>
 
-            <!-- Filtros -->
             <form class="sn-panel mb-4" th:action="@{/metricas}" method="get">
                 <div class="row g-3 align-items-end">
 
@@ -58,7 +57,7 @@
                 </div>
             </form>
 
-            <!-- Sin datos -->
+
             <div class="alert alert-info" role="alert"
                  th:if="${resultado.sinDatos}" th:text="#{metricas.sinDatos}">
                 No hay notas para los filtros seleccionados.
@@ -66,7 +65,7 @@
 
             <th:block th:unless="${resultado.sinDatos}">
 
-                <!-- Tarjetas de totales -->
+    
                 <div class="row g-3 mb-4">
                     <div class="col-6 col-lg-3">
                         <div class="sn-panel text-center h-100">
@@ -97,7 +96,7 @@
                     </div>
                 </div>
 
-                <!-- Barra de proporción -->
+
                 <section class="sn-panel mb-4">
                     <h2 class="h6 mb-3" th:text="#{metricas.distribucion}">Distribución por estado</h2>
                     <div class="progress" style="height: 24px;">
@@ -116,7 +115,7 @@
                     </div>
                 </section>
 
-                <!-- Tabla por categoría -->
+
                 <section class="sn-panel">
                     <h2 class="h5 mb-3" th:text="#{metricas.porCategoria}">Por categoría</h2>
                     <div class="table-responsive">
@@ -143,7 +142,7 @@
                     </div>
                 </section>
 
-                <!-- Tabla por usuario -->
+
                 <section class="sn-panel mt-4">
                     <h2 class="h5 mb-3" th:text="#{metricas.porUsuario}">usuario</h2>
                     <div class="table-responsive">
@@ -170,7 +169,7 @@
                     </div>
                 </section>
 
-                <!-- Tabla por perfil -->
+
                 <section class="sn-panel mt-4">
                     <h2 class="h5 mb-3" th:text="#{metricas.porPerfil}">perfil</h2>
                     <div class="table-responsive">

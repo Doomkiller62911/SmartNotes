@@ -131,7 +131,6 @@ public class PlantillaService {
         plantilla.setActivo(activo);
         plantillaRepository.save(plantilla);
 
-        // Bitácora de actividad
         actividadService.registrarActividad(
                 activo ? "ACTIVAR" : "DESACTIVAR",
                 "Plantilla",
@@ -246,7 +245,7 @@ public class PlantillaService {
             );
         }
 
-        // Se guarda antes de modificar para saber si es nueva o una edición.
+
         String accion = formulario.getIdPlantilla() == null
                 ? "CREAR"
                 : "EDITAR";
@@ -255,8 +254,7 @@ public class PlantillaService {
                 ? new Plantilla()
                 : obtenerPlantilla(formulario.getIdPlantilla());
 
-        // Si la plantilla ya existía y todavía no tiene versiones,
-        // se guarda primero cómo estaba, para no perder su estado anterior.
+
         if (plantilla.getIdPlantilla() != null
                 && !versionService.tieneVersiones(plantilla.getIdPlantilla())) {
 
@@ -285,7 +283,7 @@ public class PlantillaService {
 
         plantilla = plantillaRepository.saveAndFlush(plantilla);
 
-        // Reemplazar las relaciones de esta plantilla.
+
         List<PlantillaVariable> anteriores
                 = relacionRepository
                         .findByPlantilla_IdPlantillaOrderByOrdenAsc(
@@ -317,10 +315,10 @@ public class PlantillaService {
         relacionRepository.saveAll(nuevas);
         plantilla.getVariables().addAll(nuevas);
 
-        // Guardar una versión con el estado nuevo.
+
         versionService.guardarVersion(plantilla, usuario);
 
-        // Bitácora de actividad
+
         actividadService.registrarActividad(
                 accion,
                 "Plantilla",
@@ -341,7 +339,7 @@ public class PlantillaService {
         Set<String> nombresDefinidos = new HashSet<>();
         String contenido = formulario.getContenido();
 
-        // Comprobar las definiciones y las variables obligatorias.
+
         for (PlantillaFormulario.VariableFormulario campo
                 : formulario.getVariables()) {
 
@@ -363,7 +361,7 @@ public class PlantillaService {
             }
         }
 
-        // Encontrar las variables escritas entre corchetes.
+
         var patron = java.util.regex.Pattern.compile(
                 "\\[([^\\[\\]]+)\\]"
         );

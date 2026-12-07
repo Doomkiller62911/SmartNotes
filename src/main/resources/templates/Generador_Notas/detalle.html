@@ -160,14 +160,14 @@
                 <div>
                     <h2 class="h5">Evidencias</h2>
 
-                    <!-- Evidencia escrita, solo si tiene texto -->
+
                     <p class="mb-0"
                        style="white-space: pre-wrap; overflow-wrap: anywhere;"
                        th:if="${nota.evidenciaObjetiva != null and !nota.evidenciaObjetiva.isBlank()}"
                        th:text="${nota.evidenciaObjetiva}">
                     </p>
 
-                    <!-- Archivos adjuntos -->
+          
                     <ul class="list-group mt-3" th:if="${!evidencias.isEmpty()}">
                         <li class="list-group-item d-flex justify-content-between align-items-center"
                             th:each="ev : ${evidencias}">
@@ -191,7 +191,7 @@
                         No hay archivos adjuntos.
                     </p>
 
-                    <!-- Formulario para subir archivos -->
+
                     <form th:if="${editable}"
                           th:action="@{/Generador_Notas/notas/{id}/evidencias(id=${nota.idNota})}"
                           method="post" enctype="multipart/form-data" class="mt-3"

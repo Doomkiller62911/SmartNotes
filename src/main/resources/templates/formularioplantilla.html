@@ -62,7 +62,7 @@
                   method="post"
                   novalidate>
 
-                <!-- Errores del servidor -->
+
                 <div class="alert alert-danger"
                      role="alert"
                      th:if="${#fields.hasAnyErrors()}">
@@ -76,7 +76,7 @@
                     </ul>
                 </div>
 
-                <!-- Errores del navegador -->
+
                 <div id="erroresNavegador"
                      class="alert alert-danger"
                      role="alert"
@@ -124,7 +124,7 @@
                                   required></textarea>
                     </div>
 
-                    <!-- Categorías de la base de datos -->
+
                     <div class="col-md-6">
                         <label for="idCategoria" class="form-label">
                             Categoría *
@@ -144,7 +144,7 @@
                         </select>
                     </div>
 
-                    <!-- Roles de la base de datos -->
+
                     <div class="col-md-6">
                         <fieldset>
                             <legend class="fs-6">
@@ -191,7 +191,7 @@
                         </div>
                     </div>
 
-                    <!-- Variables -->
+
                     <div class="col-12">
                         <div class="d-flex flex-wrap justify-content-between
                              align-items-center gap-2 mb-3">
@@ -319,7 +319,7 @@
             </form>
         </main>
 
-        <!-- Modelo para agregar filas -->
+
         <template id="modeloVariable">
             <tr>
                 <td>
@@ -444,7 +444,7 @@
                     }
                 }
 
-                // Campos principales.
+
                 const principales = [
                     ["nombre", "Nombre"],
                     ["tipoAsociado", "Tipo asociado"],
@@ -469,7 +469,7 @@
                     }
                 });
 
-                // Selección de perfiles.
+  
                 const perfiles = formulario.querySelectorAll(
                         'input[type="checkbox"][name="idsRoles"]'
                         );
@@ -482,7 +482,7 @@
                     }
                 }
 
-                // Variables y contenido.
+
                 const nombres = new Set();
                 const contenido = document.getElementById("contenido");
 

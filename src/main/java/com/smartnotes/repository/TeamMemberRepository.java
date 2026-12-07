@@ -10,7 +10,6 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, Integer>
 
     public List<TeamMember> findByActivoTrue();
 
-    // Para validar que el número de empleado no se repita (HU 18)
     boolean existsByNumeroEmpleadoIgnoreCase(String numeroEmpleado);
 
     boolean existsByNumeroEmpleadoIgnoreCaseAndIdTeamMemberNot(

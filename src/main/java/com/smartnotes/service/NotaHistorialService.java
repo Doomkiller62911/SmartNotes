@@ -18,7 +18,6 @@ public class NotaHistorialService {
 
     private final NotaHistorialRepository notaHistorialRepository;
 
-    // Guarda un cambio de estado. estadoAnterior es null si la nota es nueva.
     @Transactional
     public void registrar(NotaCorreccion nota, EstadoNota estadoAnterior,
             EstadoNota estadoNuevo, Usuario usuario, String detalle) {
@@ -38,7 +37,7 @@ public class NotaHistorialService {
                 .findByNota_IdNotaOrderByFechaHoraAscIdHistorialAsc(idNota);
     }
 
-    // La columna detalle admite 500 caracteres
+
     private String recortar(String texto) {
         if (texto == null || texto.length() <= MAX_DETALLE) {
             return texto;
