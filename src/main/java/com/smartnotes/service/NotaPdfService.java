@@ -11,6 +11,7 @@ import com.lowagie.text.Phrase;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
+import com.smartnotes.domain.EstadoNota;
 import com.smartnotes.domain.Evidencia;
 import com.smartnotes.domain.NotaCorreccion;
 import com.smartnotes.domain.TeamMember;
@@ -46,6 +47,13 @@ public class NotaPdfService {
     @Transactional
     public byte[] generar(Integer idNota) {
         NotaCorreccion nota = notaCorreccionService.findById(idNota);
+
+        // HU 8: solo se exporta una nota completa y finalizada, no un borrador
+        if (nota.getEstado() == EstadoNota.BORRADOR) {
+            throw new UnsupportedOperationException(
+                    "Un borrador no se puede exportar. Envía la nota a revisión primero.");
+        }
+
         List<Evidencia> evidencias = evidenciaService.getEvidencias(idNota);
 
         ByteArrayOutputStream salida = new ByteArrayOutputStream();

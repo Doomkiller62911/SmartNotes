@@ -3,6 +3,7 @@ package com.smartnotes.controller;
 import com.smartnotes.service.NotaPdfService;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -27,6 +28,11 @@ public class NotaPdfController {
         } catch (IllegalArgumentException e) {
             // La nota no existe
             return ResponseEntity.notFound().build();
+        } catch (UnsupportedOperationException e) {
+            // Es un borrador: se vuelve al detalle con un aviso
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .header(HttpHeaders.LOCATION, "/Generador_Notas/notas/" + id + "?pdf=borrador")
+                    .build();
         }
 
         HttpHeaders headers = new HttpHeaders();

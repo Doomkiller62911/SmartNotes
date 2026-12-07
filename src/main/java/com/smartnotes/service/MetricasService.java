@@ -62,9 +62,13 @@ public class MetricasService {
 
         private final Conteo totales = new Conteo();
         private final Map<String, Conteo> porCategoria = new LinkedHashMap<>();
+        private final Map<String, Conteo> porUsuario = new LinkedHashMap<>();
+        private final Map<String, Conteo> porPerfil = new LinkedHashMap<>();
 
         public Conteo getTotales() { return totales; }
         public Map<String, Conteo> getPorCategoria() { return porCategoria; }
+        public Map<String, Conteo> getPorUsuario() { return porUsuario; }
+        public Map<String, Conteo> getPorPerfil() { return porPerfil; }
         public boolean isSinDatos() { return totales.getTotal() == 0; }
     }
 
@@ -94,6 +98,21 @@ public class MetricasService {
             resultado.porCategoria
                     .computeIfAbsent(categoria, k -> new Conteo())
                     .sumar(n.getEstado());
+
+            // Por usuario que registro la nota y por su perfil (HU 12)
+            if (n.getUsuario() != null) {
+                String usuario = n.getUsuario().getNombre() + " "
+                        + n.getUsuario().getApellidoPaterno();
+                resultado.porUsuario
+                        .computeIfAbsent(usuario, k -> new Conteo())
+                        .sumar(n.getEstado());
+
+                String perfil = n.getUsuario().getRol() != null
+                        ? n.getUsuario().getRol().getNombre() : "Sin perfil";
+                resultado.porPerfil
+                        .computeIfAbsent(perfil, k -> new Conteo())
+                        .sumar(n.getEstado());
+            }
         }
         return resultado;
     }

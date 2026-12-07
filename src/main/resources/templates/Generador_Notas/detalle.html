@@ -13,6 +13,7 @@
             <div th:replace="~{general/fragmentos :: usuarioActual}"></div>
             <div class="alert alert-success" th:if="${todoOk}" th:text="${todoOk}"></div>
             <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+            <div class="alert alert-warning" th:if="${param.pdf != null}" th:text="#{nota.pdf.borrador}"></div>
 
             <div class="d-flex flex-wrap justify-content-between
                  align-items-center gap-3 mb-4">

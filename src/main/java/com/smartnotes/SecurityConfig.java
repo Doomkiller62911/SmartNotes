@@ -18,11 +18,18 @@ public class SecurityConfig {
     public static final String[] ADMIN_URLS = {
          "/usuarios/**", "/actividad/**",
         "/plantillas/nueva", "/plantillas/administracion", "/plantillas/guardar",
-        "/plantillas/*/editar", "/plantillas/*/estado"
+        "/plantillas/*/editar", "/plantillas/*/estado",
+        "/plantillas/*/versiones/**",
+        "/teammembers/**", "/categorias/**"
     };
     
     public static final String[] ADMIN_OR_RELEASE_URLS = {
-         "/revision/**", "/metricas/**"
+         "/revision/**"
+    };
+    
+    // Metricas (HU 12): Release, Admin y Supervisor
+    public static final String[] METRICAS_URLS = {
+        "/metricas/**"
     };
     
     public static final String[] REDACTORES_URLS = {
@@ -45,6 +52,7 @@ public class SecurityConfig {
                 .requestMatchers(PUBLIC_URLS).permitAll()
                 .requestMatchers(ADMIN_URLS).hasRole("ADMIN")
                 .requestMatchers(ADMIN_OR_RELEASE_URLS).hasAnyRole("ADMIN", "RELEASE")
+                .requestMatchers(METRICAS_URLS).hasAnyRole("ADMIN", "RELEASE", "SUPERVISOR")
                 .requestMatchers(REDACTORES_URLS).hasAnyRole("LIDER", "SUPERVISOR", "QC")
                 .requestMatchers(BITACORA_URLS).hasAnyRole("LIDER", "SUPERVISOR", "QC", "RELEASE")
                 .anyRequest().authenticated()

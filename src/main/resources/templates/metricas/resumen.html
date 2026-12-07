@@ -143,6 +143,60 @@
                     </div>
                 </section>
 
+                <!-- Tabla por usuario -->
+                <section class="sn-panel mt-4">
+                    <h2 class="h5 mb-3" th:text="#{metricas.porUsuario}">usuario</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" th:text="#{metricas.usuario}">Usuario</th>
+                                    <th scope="col" th:text="#{metricas.total}">Total</th>
+                                    <th scope="col" th:text="#{metricas.aprobadas}">Aprobadas</th>
+                                    <th scope="col" th:text="#{metricas.rechazadas}">Rechazadas</th>
+                                    <th scope="col" th:text="#{metricas.pendientes}">Pendientes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="fila : ${resultado.porUsuario}">
+                                    <td th:text="${fila.key}"></td>
+                                    <td class="fw-semibold" th:text="${fila.value.total}"></td>
+                                    <td th:text="${fila.value.aprobadas}"></td>
+                                    <td th:text="${fila.value.rechazadas}"></td>
+                                    <td th:text="${fila.value.pendientes}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Tabla por perfil -->
+                <section class="sn-panel mt-4">
+                    <h2 class="h5 mb-3" th:text="#{metricas.porPerfil}">perfil</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" th:text="#{metricas.perfil}">Perfil</th>
+                                    <th scope="col" th:text="#{metricas.total}">Total</th>
+                                    <th scope="col" th:text="#{metricas.aprobadas}">Aprobadas</th>
+                                    <th scope="col" th:text="#{metricas.rechazadas}">Rechazadas</th>
+                                    <th scope="col" th:text="#{metricas.pendientes}">Pendientes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="fila : ${resultado.porPerfil}">
+                                    <td th:text="${fila.key}"></td>
+                                    <td class="fw-semibold" th:text="${fila.value.total}"></td>
+                                    <td th:text="${fila.value.aprobadas}"></td>
+                                    <td th:text="${fila.value.rechazadas}"></td>
+                                    <td th:text="${fila.value.pendientes}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
             </th:block>
 
         </main>
