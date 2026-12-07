@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class StorageConfig {
     
-    @Value("${firebase.json.ruta:}")
+    @Value("${FIREBASE_JSON}")
     private String jsonRuta;
 
     @Bean
