@@ -11,13 +11,12 @@ Sistema web transaccional para la gestión y estandarización de notas de correc
 
 ## Integrantes
 
-| Nombre |
-|---|---|
-| Suri Nicole González Chaves | 
-| María Celeste Jara Sánchez | 
-| Nikolas Loaiza Van Ginkel | 
-| Nasshary Youshualy Navarro 
-Williams  |
+
+- Suri Nicole González Chaves 
+- María Celeste Jara Sánchez 
+- Nikolas Loaiza Van Ginkel 
+- Nasshary Youshualy Navarro 
+Williams 
 
 ## Tecnologías
 
