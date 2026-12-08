@@ -11,7 +11,6 @@ Sistema web transaccional para la gestión y estandarización de notas de correc
 
 ## Integrantes
 
-
 - Suri Nicole González Chaves 
 - María Celeste Jara Sánchez 
 - Nikolas Loaiza Van Ginkel 
@@ -35,6 +34,26 @@ Williams
 - Maven
 - MySQL 8
 - Una cuenta de Firebase con Storage habilitado (solo si se quiere probar la subida de evidencias en local)
+
+## Exportación PDF
+
+La generación ocurre en NotaPdfService. El controlador NotaPdfController recibe la ruta /notas/{id}/pdf y solicita
+el PDF al servicio. El servicio busca la nota, impide exportar si está en BORRADOR y usa OpenPDF para construir
+el documento en memoria con ByteArrayOutputStream.
+
+El PDF contiene:
+- Número de nota y fecha/hora en que se generó el PDF.
+- Estado, plantilla, categoría, fecha del error, fecha de emisión y fecha de registro.
+- Nombre, número de empleado, puesto y área del Team Member.
+- Descripción del error, corrección realizada, evidencia objetiva y texto generado.
+- Nombre de los archivos adjuntos y tamaño aproximado en KB.
+- Persona que elaboró la nota y, si existe, persona y fecha de revisión.
+- Motivo de rechazo cuando corresponde.
+
+El PDF se construye en el backend con OpenPDF porque el servidor ya tiene
+los datos de la nota y puede generar un documento consistente. La recuperación usa un token
+aleatorio temporal enviado por correo; no se envía la contraseña anterior ni se guarda en texto
+plano.
 
 ## Cómo ejecutar el proyecto en local
 
